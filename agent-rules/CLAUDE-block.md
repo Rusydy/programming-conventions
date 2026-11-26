@@ -15,5 +15,6 @@ Before you write or change code in one of these languages, or the infrastructure
 - Wails (a project with `build/config.yml` and a `frontend/` folder; Go services, `main.go`, `frontend/bindings`): `~/.claude/rules/wails.md`, together with `golang.md`, and `svelte.md` and `typescript.md` for `frontend/`
 - Next.js: follow the bundled docs in `node_modules/next/dist/docs/` when the project has them, and the `nextjs-conventions` folder of the programming-conventions repository.
 - Infrastructure (Dockerfiles, Compose files, nginx and CI configuration, systemd units, SSH, fail2ban and Docker daemon settings, runbooks, deploy and backup scripts): `~/.claude/rules/infra.md`, together with `bash.md` for scripts
+- SDLC (`CHANGELOG.md`, `Keikakusho*.md`, `TICKET-*.md`, decision records in `docs/decisions/`): `~/.claude/rules/sdlc.md`. Read it before you write a commit message, tag, release or plan, even when no such file is open
 
 A project's own documented conventions come first. The rules apply where the project is silent. Generated code is exempt.
