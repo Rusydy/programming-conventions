@@ -5,8 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.2.7] - 2026-11-26
+
 ### Changed
 
+- The Keikakusho note fixes the format of a plan: the title starts with 計画書, every heading carries its Japanese gloss in Title Case, and the functional and non-functional requirements are tables with `FR-01` and `NFR-01` IDs and RFC 2119 wording. Version and Status are for plans with phases and gates.
 - The installer (`agent-rules/install`) updates the index block in `~/.claude/CLAUDE.md` in place when it differs from `CLAUDE-block.md`, with `--force`, and keeps the rest of the file. Before, it skipped the file whenever the block heading existed, so a new line in the index never reached an existing install.
 
 ## [0.2.6] - 2026-11-26
