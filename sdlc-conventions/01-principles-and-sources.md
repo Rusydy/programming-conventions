@@ -62,7 +62,7 @@ These are the choices made where the sources leave a choice open or where they d
 | # | Decision | Reason | Change it in |
 | - | -------- | ------ | ------------ |
 | 1 | The plan is one Markdown file named `Keikakusho.md`, with numbered sections in a fixed order | This shape has worked in the author's own projects, and one file is read in one sitting | [Keikakusho](02-keikakusho.md#sections) |
-| 2 | Section headings carry an optional Japanese gloss, `(目的 - Mokuteki)` | Kept from the author's own plans; it is a house style, not a requirement | [Keikakusho](02-keikakusho.md#sections) |
+| 2 | Every section heading carries its Japanese gloss, `(目的 - Mokuteki)`, and the plan title starts with 計画書 | The author's plans all use it, so a plan is recognised at a glance. It is a house style, not a requirement of the sources | [Keikakusho](02-keikakusho.md#sections) |
 | 3 | A plan has no "open questions" section; an undecided point is asked and then recorded as a decision | A list of open points grows and goes stale; a plan with such lists tends to go stale once the points are decided elsewhere | [Keikakusho](02-keikakusho.md#decisions) |
 | 4 | One ticket is one change on one branch, named `TICKET-P1-02` | Keeps review small and ties the branch to the plan | [Keikakusho](02-keikakusho.md#tickets) |
 | 5 | The plan version is `MAJOR.MINOR`: major when scope or phases change, minor otherwise | A reader can tell a rewrite from an edit by the number | [Keikakusho](02-keikakusho.md#header) |

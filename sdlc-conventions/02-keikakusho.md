@@ -17,20 +17,26 @@ Use a Keikakusho for a project that takes more than a few days, has more than on
 
 ### Header
 
-The plan starts with a title line and five fields, then a rule:
+The plan starts with a title line and a short block of fields, then a rule:
 
 ```markdown
-# 計画書 — Harbor
+# 計画書 — Harbor Export Fix (harbor-service)
 
-**Document type**: Keikakusho (計画書)
-**Version**: 1.2
 **Date**: 2026-03-02
 **Author**: A. Developer
+**Evidence**: [Export timeouts — analysis](export-timeouts-analysis.md)
+**Code base**: harbor-service `49b83db`, re-checked on 2026-03-02
+**Run it locally**: [Run harbor-service locally](run-harbor-service-locally.md)
+**Version**: 1.2
 **Status**: Phase 1 is under way. Phases 2 and 3 are planned. Every decision so far is recorded (Section 15).
 
 ---
 ```
 
+- **The title line** is `# 計画書 — <name> (<repository or area>)`. The Japanese word is always there, and it is the same in every plan.
+- **Required fields:** **Date** and **Author**. **Evidence** is required when an analysis, a report or a ticket led to the plan, and it links to it.
+- **Optional fields:** **Code base** (the repository and the commit that was read), **Run it locally**, **Companion plan** (a plan that this one depends on) and **Test cases**. Add a field only when there is something to link to.
+- **Version and Status are for plans with phases and gates.** A plan for one fix, with no phases, may leave them out. A plan that has them follows the next two rules.
 - **Version** is `MAJOR.MINOR`. Raise the major number when scope, the phases or the tech stack change. Raise the minor number for every other edit that is not a typo.
 - **Date** is the date of the last change to the plan, in ISO form (`2026-03-02`).
 - **Status** is one or two sentences that say where the project is now. Update it with every change of phase, and when the last decision is taken.
@@ -42,27 +48,38 @@ The sections are numbered and come in this order. A section that does not apply 
 | # | Section | What it holds |
 | - | ------- | ------------- |
 | 1 | Purpose (目的 - Mokuteki) | What the project is, for whom, and why it is worth building. The phases in one table or one diagram, and the gate that ends each |
-| 2 | Functional requirements (機能要件 - Kinō yōken) | What the system does, grouped by feature, each as a statement that a test can check |
-| 3 | Non-functional requirements (非機能要件 - Hi kinō yōken) | Performance, security, accessibility, portability, licensing, each with a measurable limit |
+| 2 | Functional Requirements (機能要件 - Kinō yōken) | What the system does, grouped by feature, each as a statement that a test can check |
+| 3 | Non-Functional Requirements (非機能要件 - Hi kinō yōken) | Performance, security, accessibility, portability, licensing, each with a measurable limit |
 | 4 | Constraints (制約 - Seiyaku) | What cannot change: platforms, budget, licences, people, dates, the machine you build on |
-| 5 | System overview (システム概要 - Shisutemu gaiyō) | The parts and how they talk, as one diagram and a short list of where things live |
-| 6 | Tech stack (技術スタック - Gijutsu sutakku) | Each tool and version, with the reason it was chosen, and the language sets that apply |
-| 7 | Data model (データモデル - Dētamoderu) | Files, tables, formats and their compatibility rules |
-| 8 | Module design (モジュール設計 - Mojūru sekkei) | Packages or modules, their boundaries and the rules for crossing them |
+| 5 | System Overview (システム概要 - Shisutemu gaiyō) | The parts and how they talk, as one diagram and a short list of where things live |
+| 6 | Tech Stack (技術スタック - Gijutsu sutakku) | Each tool and version, with the reason it was chosen, and the language sets that apply |
+| 7 | Data Model (データモデル - Dētamoderu) | Files, tables, formats and their compatibility rules |
+| 8 | Module Design (モジュール設計 - Mojūru sekkei) | Packages or modules, their boundaries and the rules for crossing them |
 | 9 | Commands (コマンド - Komando) | Every command a person runs to build, test, run or release the project |
-| 10 | Screens and output (画面と出力 - Gamen to shutsuryoku) | The interface, or the output format of a command line tool |
-| 11 | Error handling design (エラーハンドリング設計 - Erā handoringu sekkei) | What fails, how it is reported and what the user sees |
-| 12 | Test plan (テスト計画 - Tesuto keikaku) | The workflow, the checklist for manual testing, the unit and integration tests, and acceptance before use |
-| 13 | Delivery plan (作業計画 - Sagyō keikaku) | How the phases run, then one subsection per phase with its ticket table and its gate |
-| 14 | Risks and mitigations (リスクと対策 - Risuku to taisaku) | A table of risk, likelihood and mitigation |
+| 10 | Screens and Output (画面と出力 - Gamen to shutsuryoku) | The interface, or the output format of a command line tool |
+| 11 | Error Handling Design (エラーハンドリング設計 - Erā handoringu sekkei) | What fails, how it is reported and what the user sees |
+| 12 | Test Plan (テスト計画 - Tesuto keikaku) | The workflow, the checklist for manual testing, the unit and integration tests, and acceptance before use |
+| 13 | Delivery Plan (作業計画 - Sagyō keikaku) | How the phases run, then one subsection per phase with its ticket table and its gate |
+| 14 | Risks & Mitigations (リスクと対策 - Risuku to taisaku) | A table of risk, likelihood and mitigation |
 | 15 | Decisions (決定事項 - Kettei jikō) | Every decision, in the order taken |
-| 16 | Out of scope (対象外 - Taishōgai) | What the first version will not do, so that nobody has to ask |
+| 16 | Out of Scope (対象外 - Taishōgai) | What the first version will not do, so that nobody has to ask |
 | 17 | Glossary (用語集 - Yōgoshū) | Every term that the plan uses in a special way |
 
-- The **Japanese gloss** after a heading is optional house style. Without it the heading is just `## 1. Purpose`. Use one form throughout a plan.
+- **Every heading carries its Japanese gloss**, as `## 2. Functional Requirements (機能要件 - Kinō yōken)`, in Title Case. A subsection heading may carry one too (`### Performance (パフォーマンス - Pafōmansu)`) and need not.
 - A **small project** may merge sections: 7 to 11 into one "Design" section, for example. Keep sections 1, 4, 12, 13, 15 and 16, because those are the ones that answer a question months later.
 - **Number references in the text** as "Section 15" or "Section 13.1", never with a symbol, and link to the section when the reference is far from it.
 - **Write the requirements as checkable statements.** "Opens a 100 MB file in under 3 seconds on the build machine" can be tested. "Fast" cannot.
+- **Sections 2 and 3 are tables**, and the requirement text uses RFC 2119 words in capitals (SHALL, SHALL NOT, SHOULD). A functional requirement has an ID `FR-01`, `FR-02` and so on, zero-padded to two digits, and a non-functional one has `NFR-01`. Numbers are never reused, and a dropped requirement stays in the table marked "Withdrawn".
+
+  ```markdown
+  | ID | Requirement |
+  | --- | --- |
+  | FR-01 | The export SHALL contain the same rows and columns as today for the same data. |
+  | FR-02 | The export SHALL NOT query the database once per row. |
+  ```
+
+  A section with many requirements is split under subheadings, one table each. The non-functional ones are grouped by quality, for example Performance, Reliability, Maintainability and Security, each with its own gloss. A proposed requirement that the owner has not accepted is marked *Proposed* in its row, and it is not a decision until Section 15 records it.
+- **Other tables:** Section 1's phases (when there are several), Section 6 (tool, version, reason), the ticket table of each phase in Section 13, Section 14 (risk, likelihood, mitigation), Section 15 (decisions), Section 16 (item, why) and Section 17 (term, definition). Sections 4, 5, 7 to 12 are prose, lists, diagrams and code blocks, with a table only where the content is a list of like items. Do not write a table where a sentence is clearer.
 - **Write the constraints as facts with a date.** "40 GiB free on 2026-03-01, gate 15 GB" ages in a way the reader can see.
 
 ### Delivery plan and phases
@@ -146,9 +163,10 @@ Section 15 is a table of every decision, in the order taken:
 
 ### Checklist for a new plan
 
-- [ ] The header has a version, a date, an author and a status.
+- [ ] The title starts with 計画書, and the header has a date and an author (and an evidence link, a version and a status where they apply).
 - [ ] Sections 1 to 17 are present, or marked "Not applicable" with a reason.
-- [ ] Every requirement can be checked by a test or a measurement.
+- [ ] Every requirement can be checked by a test or a measurement, and sits in a table with an ID.
+- [ ] Every heading has its Japanese gloss, in Title Case.
 - [ ] Each phase has a name, a ticket table and a gate.
 - [ ] Each ticket has a deliverable and an observable "Done when".
 - [ ] Section 15 lists the decisions taken so far, each with a date and a place.
