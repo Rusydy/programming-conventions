@@ -75,6 +75,7 @@ These are the choices made where the sources leave a choice open or where they d
 | 12 | A decision taken while planning goes in the plan's Decisions table; one taken after code exists gets a record | Avoids two places for the same decision | [decision records](05-decision-records.md#plan-or-record) |
 | 13 | A release commit is `chore(release): vX.Y.Z`, tagged with an annotated tag | One commit carries the version bump and the dated changelog; the tag marks it | [release](06-release-process.md#steps) |
 | 14 | A pushed tag is never moved or deleted | Consumers cache tags; SemVer says a released version is never modified | [release](06-release-process.md#rules-for-tags) |
+| 15 | git-cliff computes the next version, and the owner confirms it | The rule is mechanical, so a script is cheaper and more consistent than asking an assistant | [release](06-release-process.md#automating-the-version) |
 
 ## Sources and raw notes
 

@@ -18,7 +18,7 @@ A release is the same short sequence every time: check that the default branch i
 
 Follow these in order. Each step is a command or a check, and none is skipped for a small release.
 
-1. **Choose the version** from the changes since the last tag, using the [table](03-changelog-and-semantic-versioning.md#choosing-the-number). The highest kind of change wins. Say the number and the reason before you go on.
+1. **Choose the version** from the changes since the last tag, using the [table](03-changelog-and-semantic-versioning.md#choosing-the-number) and [the script](#automating-the-version). The highest kind of change wins. Say the number and the reason before you go on.
 2. **Branch** `release/vX.Y.Z` from the default branch, or work on a branch of the form `chore/release-vX.Y.Z`. The release is a pull request like any other change.
 3. **Cut the changelog.** Rename `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD`, add a new empty `## [Unreleased]` above it, and update the comparison links at the bottom of the file:
 
@@ -51,6 +51,32 @@ Follow these in order. Each step is a command or a check, and none is skipped fo
 9. **Deploy** the tag to staging, run the smoke checks, then deploy the same tag to production by hand, one deployment at a time, as [CI/CD](../infra-conventions/10-ci-cd-and-deployment.md) describes.
 10. **Check after the release** (see below).
 11. **Close the loop.** Mark the tickets done, update the Status line of the plan, and add a decision record if the release carried a decision that is not recorded.
+
+### Automating the version
+
+The number is decided by a rule, so a script computes it, and the owner confirms it. A script reads the commits since the last tag and returns the same answer every time. An assistant is not asked to count commits.
+
+- **Default tool: [git-cliff](https://git-cliff.org/).** It reads Conventional Commits and prints the next version:
+
+  ```bash
+  git cliff --bumped-version
+  ```
+
+  `fix` raises the patch number, `feat` the minor number and a breaking change (`!`) the major number, which is the [table](03-changelog-and-semantic-versioning.md#choosing-the-number) of this repository. It can also print a changelog draft for the unreleased commits with `git cliff --unreleased --bump`. Use that as a starting point and edit it by hand, because the changelog is written for users ([changelog](03-changelog-and-semantic-versioning.md#writing-entries)).
+- **Below 1.0.0, set both options to `false`** in `cliff.toml`, so that a breaking change raises the minor number and a feature or a fix raises the patch number, as the [rule for `0.y.z`](03-changelog-and-semantic-versioning.md#before-100) says:
+
+  ```toml
+  [bump]
+  features_always_bump_minor = false
+  breaking_always_bump_major = false
+  initial_tag = "0.1.0"
+  ```
+
+  From `1.0.0` on, git-cliff applies the normal rules whatever these options say.
+- **Run it on `main` after the squash merges**, when the release is prepared. A branch with several commits has no version of its own, because the squash replaces its commits with the pull request title.
+- **The script is only as good as the messages.** A `fix:` that should be `feat:` gives a wrong number. Check the pull request title in CI (`commitlint`), and compare the suggested version with the `[Unreleased]` entries before you use it: a `**Breaking:**` entry with a minor bump means a commit was missing its `!`.
+- **Other tools do the same job.** `cz bump --dry-run` (commitizen) prints the next version, and release-please and semantic-release run in CI and open or make the release themselves. If you use one of them, keep the steps below and the owner's confirmation. Do not let a tool tag or publish unattended unless the owner has decided that for the project.
+- **An assistant's part** is to draft the changelog entry from the diff, to review the pull request and to say whether a change looks breaking against the declared public API. The owner decides.
 
 ### Pre-releases
 
@@ -121,6 +147,8 @@ Pages read on 2026-11-26:
 
 - [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/): the release practice of moving `Unreleased` entries into a dated version, the comparison links and the `[YANKED]` tag.
 - [Semantic Versioning 2.0.0](https://semver.org/): that a released version must not be modified, and that a pre-release sorts before its release.
+
+Page read on 2026-11-26 for the automation section: the git-cliff documentation for [`bump`](https://git-cliff.org/docs/configuration/bump) (the two options and their effect while the major version is 0) and for [bumping the version](https://git-cliff.org/docs/usage/bump-version) (`--bumped-version`, `--bump`). The commands were not run, because git-cliff is not installed on this machine.
 
 Sources named and not re-read for this note: the Git documentation for `git tag` (annotated and signed tags, and the advice not to move a published tag, in the section "On Re-tagging"), `gh release create` and `glab release create`; the infrastructure set's notes on [CI/CD](../infra-conventions/10-ci-cd-and-deployment.md), [backups](../infra-conventions/12-backups-and-recovery.md) and [incident response](../infra-conventions/13-incident-response-and-runbooks.md), which this note builds on.
 

@@ -66,7 +66,7 @@ Writing a commit message, a tag or a release touches none of the files above, so
 ## Release
 
 1. Check `main` is green and security findings are read; `[Unreleased]` is complete; the plan is current.
-2. Choose the version from the changes, and state the reason.
+2. Choose the version from the changes, and state the reason. A script computes it: `git cliff --bumped-version` (git-cliff), with `features_always_bump_minor = false` and `breaking_always_bump_major = false` in `cliff.toml` below 1.0.0. Do not count commits yourself or let a tool tag or publish unattended. Compare the suggestion with the `[Unreleased]` entries, and let the owner confirm.
 3. On a release branch, rename `Unreleased` to the version and date, add a new empty `Unreleased`, update the links, bump the manifest, commit `chore(release): vX.Y.Z`, squash-merge.
 4. Tag the merge commit with an annotated tag `vX.Y.Z`, push it. Never move or delete a pushed tag.
 5. The pipeline builds once from the tag and publishes. Release notes are the changelog section, copied. Deploy to staging, smoke check, then production by hand; check health, version and logs.
