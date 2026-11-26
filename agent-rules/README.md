@@ -60,7 +60,7 @@ agent-rules/install --dry-run   # show what would change, write nothing
 agent-rules/install             # copy the rules and add the index block
 ```
 
-The script copies the rules to `~/.claude/rules/` and appends `CLAUDE-block.md` to `~/.claude/CLAUDE.md`. It never overwrites a rule file that differs from the repository copy. It prints a warning for that file instead. Pass `--force` to replace such files. Rerunning it is safe. Set `CLAUDE_CONFIG_DIR` to install to another folder. Run `agent-rules/install --help` for all options.
+The script copies the rules to `~/.claude/rules/` and adds `CLAUDE-block.md` to `~/.claude/CLAUDE.md`. It never overwrites a rule file that differs from the repository copy, and it never replaces a `CLAUDE.md` block that differs from `CLAUDE-block.md`. It prints a warning for each instead. Pass `--force` to replace them. The block is replaced in place, from its `## Programming conventions` heading to the next `##` heading, and the rest of `CLAUDE.md` is kept. Rerun it with `--force` after you pull a change to the rules or the index. Rerunning it is safe. Set `CLAUDE_CONFIG_DIR` to install to another folder. Run `agent-rules/install --help` for all options.
 
 To install by hand, run these from the root of this repository. First check that none of the rule names exists yet:
 

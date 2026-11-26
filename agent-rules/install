@@ -6,9 +6,11 @@
 """Install the programming-convention rules for Claude Code.
 
 Copy agent-rules/rules/*.md to $CLAUDE_CONFIG_DIR/rules/ (default ~/.claude)
-and append agent-rules/CLAUDE-block.md to $CLAUDE_CONFIG_DIR/CLAUDE.md.
-Existing rule files are never overwritten unless --force is given, and the
-index block is appended only once, so running the script again is safe.
+and add agent-rules/CLAUDE-block.md to $CLAUDE_CONFIG_DIR/CLAUDE.md.
+Existing rule files are never overwritten unless --force is given. The index
+block is appended once; a block that differs from the repository copy is
+replaced in place, keeping the rest of the file, only with --force. Running
+the script again is safe.
 
 Run it as ./install (uv must be on PATH) or with `uv run --script install`.
 """
@@ -49,7 +51,7 @@ def build_parser() -> argparse.ArgumentParser:
         "-f",
         "--force",
         action="store_true",
-        help="overwrite rule files that differ from the repository copy",
+        help="replace rule files and the CLAUDE.md block that differ from the repository copy",
     )
     return parser
 
@@ -101,23 +103,70 @@ def install_rules(*, dry_run: bool, force: bool) -> None:
             )
 
 
-def install_block(*, dry_run: bool) -> None:
-    """Append the index block to CLAUDE.md unless its heading is present."""
+def find_block(lines: list[str]) -> tuple[int, int] | None:
+    """Return the line range of the index block, or None when it is absent.
+
+    The block starts at its heading and ends before the next level-2 heading
+    or at the end of the file.
+    """
+    try:
+        start = lines.index(BLOCK_HEADING)
+    except ValueError:
+        return None
+    end = next(
+        (i for i in range(start + 1, len(lines)) if lines[i].startswith("## ")),
+        len(lines),
+    )
+    return start, end
+
+
+def install_block(*, dry_run: bool, force: bool) -> None:
+    """Add the index block to CLAUDE.md, or update it in place.
+
+    A block that already matches the repository copy is left alone. One that
+    differs is replaced only with force, and the text around it is kept.
+    """
     claude_md = config_dir() / "CLAUDE.md"
     text = claude_md.read_text(encoding="utf-8") if claude_md.exists() else ""
-    if BLOCK_HEADING in text.splitlines():
-        print(f"unchanged  {claude_md} (block already present)")
-        return
-    if dry_run:
-        print(f"would append block to {claude_md}")
+    block = BLOCK_SRC.read_text(encoding="utf-8").rstrip("\n")
+    lines = text.splitlines()
+    found = find_block(lines)
+
+    if found is None:
+        if dry_run:
+            print(f"would append block to {claude_md}")
+            return
+        claude_md.parent.mkdir(parents=True, exist_ok=True)
+        separator = "\n" if text else ""
+        with claude_md.open("a", encoding="utf-8") as handle:
+            handle.write(separator + block + "\n")
+        print(f"appended   block to {claude_md}")
         return
 
-    claude_md.parent.mkdir(parents=True, exist_ok=True)
-    separator = "\n" if text else ""
-    block = BLOCK_SRC.read_text(encoding="utf-8")
-    with claude_md.open("a", encoding="utf-8") as handle:
-        handle.write(separator + block)
-    print(f"appended   block to {claude_md}")
+    start, end = found
+    current = "\n".join(lines[start:end]).rstrip("\n")
+    if current == block:
+        print(f"unchanged  {claude_md} (block is up to date)")
+        return
+    if not force:
+        logger.warning(
+            "skipped %s: its block differs from the repository copy "
+            "(use --force to replace it)",
+            claude_md,
+        )
+        return
+    if dry_run:
+        print(f"would replace block in {claude_md}")
+        return
+
+    after = lines[end:]
+    parts = ["\n".join(lines[:start]), block]
+    if after:
+        parts.append("\n".join(after))
+    claude_md.write_text(
+        "\n\n".join(part for part in parts if part) + "\n", encoding="utf-8"
+    )
+    print(f"replaced   block in {claude_md}")
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -134,7 +183,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.dry_run:
             print("dry run: nothing will be written")
         install_rules(dry_run=args.dry_run, force=args.force)
-        install_block(dry_run=args.dry_run)
+        install_block(dry_run=args.dry_run, force=args.force)
     except OSError as err:
         logger.error("%s", err)
         return 1

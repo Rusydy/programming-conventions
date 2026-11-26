@@ -3,6 +3,12 @@
 All notable changes to this project are recorded in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- The installer (`agent-rules/install`) updates the index block in `~/.claude/CLAUDE.md` in place when it differs from `CLAUDE-block.md`, with `--force`, and keeps the rest of the file. Before, it skipped the file whenever the block heading existed, so a new line in the index never reached an existing install.
+
 ## [0.2.6] - 2026-11-26
 
 ### Added
