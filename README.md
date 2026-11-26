@@ -105,11 +105,20 @@ Corrections and additions are welcome. For a wrong or outdated fact, open an iss
 - Keep the set's structure: principles first, then topic notes in order.
 - If a note names the tool versions it was checked with, check your examples with the same versions.
 - Keep each pull request to one topic.
+- By contributing, you agree that your text is licensed under [CC BY 4.0](LICENSE) and your code samples under the [MIT License](LICENSE-CODE), the same as the rest of the repository. You keep credit for your own contribution through the Git history.
 
 ## License
 
 - The text in this repository (the notes, the digests in `agent-rules/`, and this README) is licensed under [CC BY 4.0](LICENSE). You may share and adapt it if you give credit.
 - The code samples in the notes are licensed under the [MIT License](LICENSE-CODE).
 - The notes summarise upstream guides and documentation. Those sources keep their own licenses, and any quoted material stays under them.
+
+### Attribution
+
+If you share or adapt these notes, give credit as CC BY 4.0 requires: name the author, link to this repository, and say whether you made changes. For example:
+
+> Based on *Programming Conventions* by Rusydy, <https://github.com/Rusydy/programming-conventions>, licensed under CC BY 4.0. Changes were made.
+
+Keep the copyright notice in `LICENSE-CODE` with any code sample you copy.
 
 Copyright 2026 Rusydy.
