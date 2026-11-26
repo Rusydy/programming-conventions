@@ -1,0 +1,73 @@
+# Changelog
+
+All notable changes to this project are recorded in this file.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.2.6] - 2026-11-26
+
+### Added
+
+- SDLC conventions (`sdlc-conventions/`): the Keikakusho (plan, phases, gates, tickets and decisions), the changelog and Semantic Versioning, Git branches and Conventional Commits, decision records, and the release process, with an agent rule (`agent-rules/rules/sdlc.md`) and an entry in the agent-rules index.
+- A section on automating the next version with git-cliff, including the settings for versions below 1.0.0.
+- An attribution paragraph in the README that says how to credit the author, and a contribution sentence that licenses contributions under CC BY 4.0 (text) and MIT (code).
+- This changelog.
+
+## [0.2.5] - 2026-11-20
+
+### Added
+
+- Vue conventions (`vue-conventions/`) and an agent rule.
+- Nuxt conventions (`nuxt-conventions/`) and an agent rule, with the Vue notes adjusted to point to them.
+
+## [0.2.4] - 2026-11-19
+
+### Added
+
+- Notes on why ESLint and Prettier are kept instead of Oxlint and Oxfmt in the TypeScript and Svelte conventions.
+
+### Changed
+
+- TypeScript error handling uses a typed `HTTP_STATUS` constant instead of bare status numbers. The SvelteKit and Next.js notes and the agent rules follow it.
+
+## [0.2.3] - 2026-11-18
+
+### Added
+
+- Svelte conventions (`svelte-conventions/`) and an agent rule.
+- SvelteKit conventions (`sveltekit-conventions/`) and an agent rule.
+- Wails conventions (`wails-conventions/`) and an agent rule.
+
+### Changed
+
+- The Svelte notes describe host integration in general terms, not for one host only.
+- The Wails notes state which frontend frameworks they cover.
+
+## [0.2.2] - 2026-11-13
+
+### Added
+
+- An installer for the agent rules, `agent-rules/install`. It is a Python script that `uv` runs. It copies the rules to `~/.claude/rules/`, adds the index block to `CLAUDE.md`, and never overwrites a changed rule unless `--force` is given.
+
+## [0.2.1] - 2026-11-11
+
+### Added
+
+- Infrastructure conventions (`infra-conventions/`) for secure single-server operations with Docker, Compose, nginx and CI/CD, and an agent rule.
+
+### Changed
+
+- The TypeScript and Next.js conventions prefer the platform's own tools first, and list the decisions where they depart from that, such as Vitest beside `node:test` and Tailwind CSS before CSS Modules.
+
+## [0.2.0] - 2026-11-10
+
+### Changed
+
+- **Breaking:** the convention folders are named in the plural: `nextjs-convention` is now `nextjs-conventions`, `typescript-convention` is now `typescript-conventions` and `kmp-convention` is now `kmp-conventions`. Update any link or copied path that uses the old names.
+
+## [0.1.0] - 2026-11-06
+
+### Added
+
+- First release: Bash, Go, Kotlin, Next.js and TypeScript conventions, with agent rules and a README.
+- Python conventions, including security, platform practices and modern Python by release.
+- Kotlin Multiplatform conventions for Compose, concurrency, testing and releases.
