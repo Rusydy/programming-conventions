@@ -7,6 +7,7 @@ These files make Claude Code follow the conventions in this repository in every 
 | File | Install to | What it covers |
 | --- | --- | --- |
 | `rules/bash.md` | `~/.claude/rules/bash.md` | Bash, loaded when a shell file is read or edited |
+| `rules/bruno.md` | `~/.claude/rules/bruno.md` | Bruno API collections, loaded for `opencollection.yml` and for YAML, Markdown and `.env.sample` files under a `bruno/` folder |
 | `rules/golang.md` | `~/.claude/rules/golang.md` | Go, loaded for `*.go` and `go.mod` |
 | `rules/infra.md` | `~/.claude/rules/infra.md` | Infrastructure, loaded for Dockerfiles, Compose files, nginx configuration, CI files, systemd units, SSH, fail2ban and Docker daemon configuration, `.env.example` and runbooks |
 | `rules/kmp.md` | `~/.claude/rules/kmp.md` | Kotlin Multiplatform, loaded for Kotlin files in `src/*Main` and `src/*Test` and for the build files of the standard module names; adds to `kotlin.md` |

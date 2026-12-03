@@ -1,6 +1,6 @@
 # Programming Conventions
 
-Sourced, opinionated conventions for writing **Bash, Go, Kotlin, Kotlin Multiplatform, Next.js, Nuxt, Python, Svelte, SvelteKit, TypeScript, Vue and Wails** code, for the **infrastructure** that runs it (Linux servers, Docker, nginx and CI/CD), and for the **SDLC** around it: the plan, changelog and versions, Git, decision records and releases.
+Sourced, opinionated conventions for writing **Bash, Go, Kotlin, Kotlin Multiplatform, Next.js, Nuxt, Python, Svelte, SvelteKit, TypeScript, Vue and Wails** code, for the **infrastructure** that runs it (Linux servers, Docker, nginx and CI/CD), for the **SDLC** around it: the plan, changelog and versions, Git, decision records and releases, and for **Bruno** API collections that test it.
 
 Each set starts from what the language, its compiler and its official tools already do. It adds configuration only where a default does not fit, and it records the reason. Where the official guides disagree, the notes say which source wins and why.
 
@@ -18,6 +18,7 @@ These are one developer's choices. The notes flag the places where they go beyon
 | Set | Folder | What it covers |
 | --- | --- | --- |
 | Bash | [`bash-conventions/`](bash-conventions/) | Project setup with ShellCheck and shfmt, layout, naming and style, quoting and expansion, functions and control flow, error handling and strict mode, scripts as commands, portability across Bash versions, security, testing with bats-core, patterns and pitfalls |
+| Bruno | [`bruno-conventions/`](bruno-conventions/) | API collections in Bruno 4 with OpenCollection YAML: one request per endpoint with cases as saved examples, naming, environments and secrets (`.env`, secret variables, secret managers), signing scripts and case variables, self-checking tests, the guide per collection, running in the app and with the CLI |
 | Go | [`golang-conventions/`](golang-conventions/) | Tooling, project layout, naming and style, package and API design, types, errors, concurrency and context, testing, service practices, modern Go by release |
 | Infrastructure | [`infra-conventions/`](infra-conventions/) | Single-server operations with Docker, Compose, nginx and GitLab CI: repository layout and tooling, the Linux server baseline, Dockerfiles, Compose and the container runtime, nginx, abuse control (rate limits, fail2ban, WAF), secrets, databases, CI/CD and deployment, logging and alerting, backups and recovery, incident response and runbooks, checklists |
 | Kotlin | [`kotlin-conventions/`](kotlin-conventions/) | Gradle and static checks, packages, naming, idiomatic use, null safety and types, API design, errors, coroutines and Flow, testing, platform practices (Android, Compose, multiplatform, Spring), modern Kotlin by release |
@@ -59,6 +60,7 @@ Several ideas recur across the principles notes:
 
 ## Decisions beyond the official guides
 
+- **Bruno:** the [principles note](bruno-conventions/01-principles-and-sources.md#decisions-to-review) lists nine decisions where Bruno's docs are silent, such as one request per endpoint with cases as examples, `CASE_*` variables and `.env.sample`, each with the place to change it.
 - **Go:** [named parameters and results](golang-conventions/02-named-parameters-and-results.md) is a labelled personal override. It names every parameter and result, and the note says it deviates on purpose from the Go team's guidance on unnamed results.
 - **Bash:** the [principles note](bash-conventions/01-principles-and-sources.md#decisions-to-review) lists the decisions made where the sources disagree, and the place to change each one.
 - **Nuxt:** the [principles note](nuxt-conventions/01-principles-and-sources.md#decisions-to-review) lists fifteen decisions, such as auto-imports on, `await useFetch` at the top of `<script setup>`, handlers that import from `nuxt/server`, and tests under `test/` with the Nuxt environment instead of Browser Mode, each with the place to change it.
@@ -76,13 +78,14 @@ Read these as one developer's choices, not as consensus.
 
 ## Versions
 
-Version numbers in these notes are a snapshot from October 2026 (November 2026 for Kotlin Multiplatform, Nuxt, Svelte, SvelteKit, Vue, Wails and the infrastructure set). Each set says which versions it targets. Check the current release notes before you start a project, because version facts go stale quickly.
+Version numbers in these notes are a snapshot from October 2026 (November 2026 for Kotlin Multiplatform, Nuxt, Svelte, SvelteKit, Vue, Wails and the infrastructure set, December 2026 for Bruno). Each set says which versions it targets. Check the current release notes before you start a project, because version facts go stale quickly.
 
 ## Sources
 
 Each note ends with its sources and the date they were read. The main upstream guides are:
 
 - **Bash:** the [Google Shell Style Guide](https://google.github.io/styleguide/shellguide.html), [BashGuide](https://mywiki.wooledge.org/BashGuide/Practices) and [BashPitfalls](https://mywiki.wooledge.org/BashPitfalls) from Greg's Wiki, the [Bash Reference Manual](https://www.gnu.org/software/bash/manual/), and the [Command Line Interface Guidelines](https://clig.dev/).
+- **Bruno:** the [Bruno documentation](https://docs.usebruno.com/) on secrets, variables, scripting, OpenCollection YAML and the CLI. It has no layout or naming guidance, so those rules are house style.
 - **Go:** [Effective Go](https://go.dev/doc/effective_go), [Go Code Review Comments](https://go.dev/wiki/CodeReviewComments), the [Google Go Style Guide](https://google.github.io/styleguide/go/) and the [Uber Go Style Guide](https://github.com/uber-go/guide/blob/master/style.md).
 - **Infrastructure:** the [Docker documentation](https://docs.docker.com/), the [nginx documentation](https://nginx.org/en/docs/), the [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/), the [Mozilla SSL configuration guidelines](https://ssl-config.mozilla.org/), the [GitLab CI/CD documentation](https://docs.gitlab.com/ci/) and [The Twelve-Factor App](https://12factor.net/).
 - **Kotlin:** the [Kotlin coding conventions](https://kotlinlang.org/docs/coding-conventions.html), the [Android Kotlin style guide](https://developer.android.com/kotlin/style-guide) and the [library authors' guidelines](https://kotlinlang.org/docs/api-guidelines-introduction.html).
