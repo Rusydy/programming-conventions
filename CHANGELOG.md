@@ -5,6 +5,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.2.9] - 2026-12-03
+
+### Added
+
+- Bruno conventions (`bruno-conventions/`): collection layout with one request per endpoint and cases as saved examples, naming, environments and secrets, signing scripts with `CASE_*` variables, self-checking tests, the guide per collection, and running in the app and with the CLI. With an agent rule (`agent-rules/rules/bruno.md`) and an entry in the agent-rules index.
+- Go: a service registers every route in one `routes()` method in `routes.go`, so one file shows the whole HTTP surface (`11-service-practices.md` and the agent rule).
+- Go: an embedded asset folder outside `internal/`, such as `migrations/`, gets its own one-file package that exports an `embed.FS`, because `//go:embed` cannot reach a parent folder. The service note adds a `migrateUp` example and warns that closing a `migrate.Migrate` built with `WithInstance` also closes the caller's `*sql.DB`.
+
 ## [0.2.8] - 2026-12-03
 
 ### Added
@@ -91,3 +99,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - First release: Bash, Go, Kotlin, Next.js and TypeScript conventions, with agent rules and a README.
 - Python conventions, including security, platform practices and modern Python by release.
 - Kotlin Multiplatform conventions for Compose, concurrency, testing and releases.
+
+[Unreleased]: https://github.com/Rusydy/programming-conventions/compare/v0.2.9...HEAD
+[0.2.9]: https://github.com/Rusydy/programming-conventions/compare/v0.2.8...v0.2.9
+[0.2.8]: https://github.com/Rusydy/programming-conventions/compare/v0.2.7...v0.2.8
+[0.2.7]: https://github.com/Rusydy/programming-conventions/compare/v0.2.6...v0.2.7
+[0.2.6]: https://github.com/Rusydy/programming-conventions/compare/v0.2.5...v0.2.6
+[0.2.5]: https://github.com/Rusydy/programming-conventions/compare/v0.2.4...v0.2.5
+[0.2.4]: https://github.com/Rusydy/programming-conventions/compare/v0.2.3...v0.2.4
+[0.2.3]: https://github.com/Rusydy/programming-conventions/compare/v0.2.2...v0.2.3
+[0.2.2]: https://github.com/Rusydy/programming-conventions/compare/v0.2.1...v0.2.2
+[0.2.1]: https://github.com/Rusydy/programming-conventions/compare/v0.2.0...v0.2.1
+[0.2.0]: https://github.com/Rusydy/programming-conventions/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/Rusydy/programming-conventions/releases/tag/v0.1.0
