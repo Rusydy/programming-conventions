@@ -1,0 +1,496 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.14"
+# dependencies = []
+# ///
+"""Check that a Keikakusho follows the sdlc-conventions format.
+
+The checker reads each file and reports every deviation from
+sdlc-conventions/02-keikakusho.md as `path:line: message`. It checks the
+shape (title, header, the 17 sections, rules between sections, tables and
+their columns, IDs and references). It cannot judge the content, such as
+whether a likelihood or a condition is right.
+
+Exit status: 0 when every file is clean, 1 when a file has problems, 2 for
+misuse of the command line or a file that cannot be read.
+
+Run it as ./check-keikakusho PLAN.md ... (uv must be on PATH).
+"""
+
+import argparse
+import logging
+import re
+import sys
+from collections.abc import Iterator, Sequence
+from dataclasses import dataclass
+from pathlib import Path
+
+logger = logging.getLogger(__name__)
+
+SECTION_NAMES = {
+    1: "Purpose",
+    2: "Functional Requirements",
+    3: "Non-Functional Requirements",
+    4: "Constraints",
+    5: "System Overview",
+    6: "Tech Stack",
+    7: "Data Model",
+    8: "Module Design",
+    9: "Commands",
+    10: "Screens and Output",
+    11: "Error Handling Design",
+    12: "Test Plan",
+    13: "Delivery Plan",
+    14: "Risks & Mitigations",
+    15: "Decisions",
+    16: "Out of Scope",
+    17: "Glossary",
+}
+
+# Section number -> (column names, ID prefix or None).
+TABLES: dict[int, tuple[tuple[str, ...], str | None]] = {
+    2: (("ID", "Requirement"), "FR"),
+    3: (("ID", "Requirement"), "NFR"),
+    4: (("ID", "Constraint", "Detail"), "C"),
+    14: (("Risk", "Likelihood", "Mitigation"), None),
+    15: (("#", "Decision", "Date", "Where"), None),
+    16: (("Skipped", "Add when"), None),
+    17: (("Term", "Definition"), None),
+}
+# Sections that hold a single table, not one per subheading.
+SINGLE_TABLE = {4, 14, 15, 16, 17}
+
+HEADING = re.compile(r"^## (?P<number>\d+)\. (?P<text>.+?)\s*$")
+GLOSSED = re.compile(r"^(?P<name>.+?) \((?P<ja>[^()]+) - (?P<romaji>[^()]+)\)$")
+SUBHEADING = re.compile(r"^###\s+(?P<text>.+?)\s*$")
+FENCE = re.compile(r"^\s*(?P<ticks>```+|~~~+)(?P<info>.*)$")
+ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+HEADER_FIELD = re.compile(r"^\*\*[^*]+\*\*:")
+ID_REFERENCE = re.compile(r"\b(?P<prefix>NFR|FR|C)-(?P<digits>\d+)\b")
+RFC_WORD = re.compile(r"\b(SHALL|SHOULD|MUST|MAY)\b")
+BOX_DRAWING = re.compile(r"[─│┌┐└┘├┤┬┴┼▶◀▲▼]")
+LIKELIHOODS = {"High", "Medium", "Low"}
+OUT_OF_SCOPE_SENTENCE = "has the condition that brings it back"
+OTHER_PLAN = re.compile(r"backend|frontend|companion|other plan", re.IGNORECASE)
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Problem:
+    """One deviation from the format."""
+
+    line: int
+    message: str
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Table:
+    """A Markdown table with the line numbers of its rows."""
+
+    line: int
+    header: tuple[str, ...]
+    rows: tuple[tuple[int, tuple[str, ...]], ...]
+    subheading: str | None
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Section:
+    """A numbered `##` section and the lines it spans (1-based, inclusive)."""
+
+    number: int
+    text: str
+    line: int
+    end: int
+
+
+def split_cells(line: str) -> tuple[str, ...]:
+    """Return the trimmed cells of a table row."""
+    inner = line.strip().removeprefix("|").removesuffix("|")
+    return tuple(cell.strip() for cell in re.split(r"(?<!\\)\|", inner))
+
+
+def is_separator(cells: Sequence[str]) -> bool:
+    """Return True for the `| --- | --- |` row under a table header."""
+    return all(re.fullmatch(r":?-{3,}:?", cell) for cell in cells)
+
+
+def outside_fences(lines: Sequence[str]) -> Iterator[tuple[int, str]]:
+    """Yield (line number, text) for every line that is not in a code fence."""
+    marker: str | None = None
+    for number, text in enumerate(lines, start=1):
+        match = FENCE.match(text)
+        if marker is None and match:
+            marker = match["ticks"][:3]
+        elif marker is not None and match and match["ticks"].startswith(marker):
+            marker = None
+        elif marker is None:
+            yield number, text
+
+
+def find_sections(lines: Sequence[str]) -> list[Section]:
+    """Return the numbered `##` sections in file order."""
+    starts = [
+        (number, match)
+        for number, text in outside_fences(lines)
+        if (match := HEADING.match(text))
+    ]
+    sections = []
+    for index, (number, match) in enumerate(starts):
+        end = starts[index + 1][0] - 1 if index + 1 < len(starts) else len(lines)
+        sections.append(
+            Section(
+                number=int(match["number"]),
+                text=match["text"],
+                line=number,
+                end=end,
+            )
+        )
+    return sections
+
+
+def find_tables(lines: Sequence[str], section: Section) -> list[Table]:
+    """Return the tables of a section, each with its nearest `###` heading."""
+    visible = {
+        number: text
+        for number, text in outside_fences(lines)
+        if section.line < number <= section.end
+    }
+    tables: list[Table] = []
+    subheading: str | None = None
+    current: list[tuple[int, tuple[str, ...]]] = []
+    for number in sorted(visible):
+        text = visible[number]
+        if text.lstrip().startswith("|"):
+            current.append((number, split_cells(text)))
+            continue
+        if current:
+            tables.append(build_table(current, subheading))
+            current, subheading = [], None
+        if match := SUBHEADING.match(text):
+            subheading = match["text"]
+    if current:
+        tables.append(build_table(current, subheading))
+    return tables
+
+
+def build_table(
+    rows: Sequence[tuple[int, tuple[str, ...]]], subheading: str | None
+) -> Table:
+    """Build a Table from consecutive rows, dropping the separator row."""
+    first_line, header = rows[0]
+    body = tuple(row for row in rows[1:] if not is_separator(row[1]))
+    return Table(line=first_line, header=header, rows=body, subheading=subheading)
+
+
+def check_title_and_header(lines: Sequence[str], first: Section | None) -> list[Problem]:
+    """Check the title line and the header block above Section 1."""
+    problems = []
+    if not lines or not lines[0].startswith("# 計画書 — "):
+        problems.append(
+            Problem(line=1, message="the title must start with `# 計画書 — `")
+        )
+    limit = first.line - 1 if first else len(lines)
+    header = lines[:limit]
+    for number, line in enumerate(header, start=1):
+        if HEADER_FIELD.match(line):
+            problems.append(
+                Problem(
+                    line=number,
+                    message="a header field must be a bullet (`- **Field**: value`)",
+                )
+            )
+    date = next((x for x in header if x.startswith("- **Date**:")), None)
+    if date is None:
+        problems.append(Problem(line=1, message="the header has no `- **Date**:`"))
+    elif not ISO_DATE.match(date.removeprefix("- **Date**:").strip()):
+        problems.append(
+            Problem(line=header.index(date) + 1, message="**Date** must be ISO 8601")
+        )
+    if not any(x.startswith("- **Author**:") for x in header):
+        problems.append(Problem(line=1, message="the header has no `- **Author**:`"))
+    return problems
+
+
+def check_structure(lines: Sequence[str], sections: Sequence[Section]) -> list[Problem]:
+    """Check the section list, names, glosses and the rules between sections."""
+    problems = []
+    numbers = [section.number for section in sections]
+    expected = list(SECTION_NAMES)
+    for missing in sorted(set(expected) - set(numbers)):
+        problems.append(
+            Problem(line=1, message=f"Section {missing} ({SECTION_NAMES[missing]}) is missing")
+        )
+    if numbers != sorted(numbers) or len(numbers) != len(set(numbers)):
+        problems.append(Problem(line=1, message="sections are out of order or repeated"))
+    for section in sections:
+        problems.extend(check_heading(section))
+        previous = next(
+            (
+                lines[i].strip()
+                for i in range(section.line - 2, -1, -1)
+                if lines[i].strip()
+            ),
+            "",
+        )
+        if previous != "---":
+            problems.append(
+                Problem(
+                    line=section.line,
+                    message="separate sections with a `---` rule before this heading",
+                )
+            )
+    return problems
+
+
+def check_heading(section: Section) -> list[Problem]:
+    """Check one section heading: its name, Title Case gloss and number."""
+    match = GLOSSED.match(section.text)
+    if not match:
+        return [
+            Problem(
+                line=section.line,
+                message="heading needs its gloss, as `Name (日本語 - Romaji)`",
+            )
+        ]
+    wanted = SECTION_NAMES.get(section.number)
+    if wanted and match["name"] != wanted:
+        return [
+            Problem(
+                line=section.line,
+                message=f"Section {section.number} is named `{wanted}`, not `{match['name']}`",
+            )
+        ]
+    return []
+
+
+def check_tables(lines: Sequence[str], sections: Sequence[Section]) -> tuple[list[Problem], set[str]]:
+    """Check the tables of Sections 2, 3, 4 and 14 to 17, and collect the IDs."""
+    problems: list[Problem] = []
+    defined: set[str] = set()
+    for section in sections:
+        if section.number == 6:
+            problems.extend(
+                Problem(line=t.line, message="Section 6 is prose, not a table")
+                for t in find_tables(lines, section)
+            )
+        spec = TABLES.get(section.number)
+        if spec is None:
+            continue
+        columns, prefix = spec
+        tables = find_tables(lines, section)
+        if not tables:
+            problems.append(
+                Problem(
+                    line=section.line,
+                    message=f"Section {section.number} needs a table `| {' | '.join(columns)} |`",
+                )
+            )
+            continue
+        if section.number in SINGLE_TABLE and len(tables) > 1:
+            problems.append(
+                Problem(line=tables[1].line, message=f"Section {section.number} holds one table")
+            )
+        for table in tables[: 1 if section.number in SINGLE_TABLE else None]:
+            problems.extend(check_table(section.number, columns, prefix, table, defined))
+    problems.extend(check_out_of_scope(lines, sections))
+    return problems, defined
+
+
+def check_table(
+    number: int,
+    columns: tuple[str, ...],
+    prefix: str | None,
+    table: Table,
+    defined: set[str],
+) -> list[Problem]:
+    """Check one table against its columns, IDs and per-section rules."""
+    problems = []
+    if table.header != columns:
+        problems.append(
+            Problem(
+                line=table.line,
+                message=f"columns must be `| {' | '.join(columns)} |`, found `| {' | '.join(table.header)} |`",
+            )
+        )
+        return problems
+    if number == 3 and table.subheading is None:
+        problems.append(
+            Problem(
+                line=table.line,
+                message="group non-functional requirements by quality under a `###` heading",
+            )
+        )
+    if number == 3 and table.subheading and not GLOSSED.match(table.subheading):
+        problems.append(
+            Problem(line=table.line, message="the `###` heading needs its gloss")
+        )
+    for line, cells in table.rows:
+        if len(cells) != len(columns):
+            problems.append(
+                Problem(line=line, message=f"row has {len(cells)} cells, expected {len(columns)}")
+            )
+            continue
+        if prefix:
+            problems.extend(check_id_row(number, prefix, line, cells, defined))
+        elif number == 14 and cells[1] not in LIKELIHOODS:
+            problems.append(
+                Problem(line=line, message="Likelihood must be High, Medium or Low")
+            )
+    if number == 15:
+        problems.extend(check_decisions(table))
+    return problems
+
+
+def check_id_row(
+    number: int, prefix: str, line: int, cells: tuple[str, ...], defined: set[str]
+) -> list[Problem]:
+    """Check the ID of a requirement or constraint row and its RFC 2119 word."""
+    identifier = cells[0]
+    if not re.fullmatch(rf"{prefix}-\d\d", identifier):
+        return [Problem(line=line, message=f"ID `{identifier}` must look like `{prefix}-01`")]
+    problems = []
+    if identifier in defined:
+        problems.append(Problem(line=line, message=f"ID `{identifier}` is used twice"))
+    defined.add(identifier)
+    text = cells[1]
+    if number in (2, 3) and "Withdrawn" not in text and not RFC_WORD.search(text):
+        problems.append(
+            Problem(line=line, message=f"{identifier} needs an RFC 2119 word in capitals (SHALL)")
+        )
+    return problems
+
+
+def check_decisions(table: Table) -> list[Problem]:
+    """Check that decision numbers count up from 1 and carry ISO dates."""
+    problems = []
+    for position, (line, cells) in enumerate(table.rows, start=1):
+        if len(cells) != 4:
+            continue
+        if cells[0] != str(position):
+            problems.append(
+                Problem(line=line, message=f"decision numbers must count up; expected {position}")
+            )
+        if not ISO_DATE.match(cells[2]):
+            problems.append(Problem(line=line, message="decision date must be ISO 8601"))
+    return problems
+
+
+def check_out_of_scope(lines: Sequence[str], sections: Sequence[Section]) -> list[Problem]:
+    """Check Section 16 for the sentence that explains the Add when column."""
+    for section in sections:
+        if section.number != 16:
+            continue
+        body = "\n".join(lines[section.line : section.end])
+        if OUT_OF_SCOPE_SENTENCE not in body:
+            return [
+                Problem(
+                    line=section.line,
+                    message='add "Each line is skipped on purpose and has the condition that brings it back."',
+                )
+            ]
+    return []
+
+
+def check_text(lines: Sequence[str], defined: set[str]) -> list[Problem]:
+    """Check references, symbols, fences and forbidden lists in the whole file."""
+    problems = []
+    visible = dict(outside_fences(lines))
+    for number, text in visible.items():
+        if "§" in text:
+            problems.append(Problem(line=number, message='write "Section 15", not a symbol'))
+        if re.match(r"^#{2,3} .*open question", text, re.IGNORECASE):
+            problems.append(Problem(line=number, message="a plan has no open-questions section"))
+        if text.startswith("*Proposed, not yet decided"):
+            problems.append(
+                Problem(
+                    line=number,
+                    message="no list of undecided points: mark each *Proposed* where it applies",
+                )
+            )
+        for match in ID_REFERENCE.finditer(text):
+            problems.extend(check_reference(number, text, match, defined))
+    problems.extend(check_fences(lines))
+    return problems
+
+
+def check_reference(
+    number: int, text: str, match: re.Match[str], defined: set[str]
+) -> list[Problem]:
+    """Check one ID reference for zero padding and for a matching definition."""
+    identifier = match.group(0)
+    if len(match["digits"]) < 2:
+        padded = f"{match['prefix']}-{int(match['digits']):02d}"
+        return [Problem(line=number, message=f"write `{padded}`, not `{identifier}`")]
+    if identifier not in defined and not OTHER_PLAN.search(text):
+        return [Problem(line=number, message=f"`{identifier}` is not defined in this plan")]
+    return []
+
+
+def check_fences(lines: Sequence[str]) -> list[Problem]:
+    """Check that a fence holding a diagram is labelled `plaintext`."""
+    problems = []
+    start: int | None = None
+    for number, text in enumerate(lines, start=1):
+        match = FENCE.match(text)
+        if not match:
+            continue
+        if start is None:
+            start = number
+            continue
+        body = "\n".join(lines[start : number - 1])
+        opener = FENCE.match(lines[start - 1])
+        if opener and not opener["info"].strip() and BOX_DRAWING.search(body):
+            problems.append(
+                Problem(line=start, message="label a diagram's code fence `plaintext`")
+            )
+        start = None
+    return problems
+
+
+def check_file(path: Path) -> list[Problem]:
+    """Return the problems found in one Keikakusho, sorted by line."""
+    lines = path.read_text(encoding="utf-8").splitlines()
+    sections = find_sections(lines)
+    problems = check_title_and_header(lines, sections[0] if sections else None)
+    problems.extend(check_structure(lines, sections))
+    table_problems, defined = check_tables(lines, sections)
+    problems.extend(table_problems)
+    problems.extend(check_text(lines, defined))
+    return sorted(problems, key=lambda problem: problem.line)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    """Return the command-line parser."""
+    parser = argparse.ArgumentParser(
+        prog="check-keikakusho",
+        description="Check a Keikakusho against the sdlc-conventions format.",
+    )
+    parser.add_argument("paths", nargs="+", type=Path, help="Keikakusho files to check")
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """Check each file and return the exit status."""
+    args = build_parser().parse_args(argv)
+    logging.basicConfig(
+        level=logging.WARNING,
+        format="check-keikakusho: %(levelname)s: %(message)s",
+        stream=sys.stderr,
+    )
+    failed = False
+    for path in args.paths:
+        try:
+            problems = check_file(path)
+        except OSError as err:
+            logger.error("%s", err)
+            return 2
+        for problem in problems:
+            print(f"{path}:{problem.line}: {problem.message}")
+        if problems:
+            failed = True
+        else:
+            print(f"{path}: ok")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

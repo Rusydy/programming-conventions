@@ -22,18 +22,19 @@ The plan starts with a title line and a short block of fields, then a rule:
 ```markdown
 # 計画書 — Harbor Export Fix (harbor-service)
 
-**Date**: 2026-03-02
-**Author**: A. Developer
-**Evidence**: [Export timeouts — analysis](export-timeouts-analysis.md)
-**Code base**: harbor-service `49b83db`, re-checked on 2026-03-02
-**Run it locally**: [Run harbor-service locally](run-harbor-service-locally.md)
-**Version**: 1.2
-**Status**: Phase 1 is under way. Phases 2 and 3 are planned. Every decision so far is recorded (Section 15).
+- **Date**: 2026-03-02
+- **Author**: A. Developer
+- **Evidence**: [Export timeouts — analysis](export-timeouts-analysis.md)
+- **Code base**: harbor-service `49b83db`, re-checked on 2026-03-02
+- **Run it locally**: [Run harbor-service locally](run-harbor-service-locally.md)
+- **Version**: 1.2
+- **Status**: Phase 1 is under way. Phases 2 and 3 are planned. Every decision so far is recorded (Section 15).
 
 ---
 ```
 
 - **The title line** is `# 計画書 — <name> (<repository or area>)`. The Japanese word is always there, and it is the same in every plan.
+- **The fields are a bullet list**, one `- **Field**: value` per line. Lines without bullets run together into one paragraph when the Markdown is rendered, because Markdown joins lines that follow each other. Trailing spaces or a `\` at the end of a line also break the line, but an editor strips them without anyone seeing it. The same rule holds for the fields of a ticket.
 - **Required fields:** **Date** and **Author**. **Evidence** is required when an analysis, a report or a ticket led to the plan, and it links to it.
 - **Optional fields:** **Code base** (the repository and the commit that was read), **Run it locally**, **Companion plan** (a plan that this one depends on) and **Test cases**. Add a field only when there is something to link to.
 - **Version and Status are for plans with phases and gates.** A plan for one fix, with no phases, may leave them out. A plan that has them follows the next two rules.
@@ -50,9 +51,9 @@ The sections are numbered and come in this order. A section that does not apply 
 | 1 | Purpose (目的 - Mokuteki) | What the project is, for whom, and why it is worth building. The phases in one table or one diagram, and the gate that ends each |
 | 2 | Functional Requirements (機能要件 - Kinō yōken) | What the system does, grouped by feature, each as a statement that a test can check |
 | 3 | Non-Functional Requirements (非機能要件 - Hi kinō yōken) | Performance, security, accessibility, portability, licensing, each with a measurable limit |
-| 4 | Constraints (制約 - Seiyaku) | What cannot change: platforms, budget, licences, people, dates, the machine you build on |
+| 4 | Constraints (制約 - Seiyaku) | What cannot change: platforms, budget, licences, people, dates, the machine you build on, as a table of constraint and detail |
 | 5 | System Overview (システム概要 - Shisutemu gaiyō) | The parts and how they talk, as one diagram and a short list of where things live |
-| 6 | Tech Stack (技術スタック - Gijutsu sutakku) | Each tool and version, with the reason it was chosen, and the language sets that apply |
+| 6 | Tech Stack (技術スタック - Gijutsu sutakku) | What is used and what is new, with the reason for each choice and the language sets that apply, in a paragraph or two |
 | 7 | Data Model (データモデル - Dētamoderu) | Files, tables, formats and their compatibility rules |
 | 8 | Module Design (モジュール設計 - Mojūru sekkei) | Packages or modules, their boundaries and the rules for crossing them |
 | 9 | Commands (コマンド - Komando) | Every command a person runs to build, test, run or release the project |
@@ -62,7 +63,7 @@ The sections are numbered and come in this order. A section that does not apply 
 | 13 | Delivery Plan (作業計画 - Sagyō keikaku) | How the phases run, then one subsection per phase with its ticket table and its gate |
 | 14 | Risks & Mitigations (リスクと対策 - Risuku to taisaku) | A table of risk, likelihood and mitigation |
 | 15 | Decisions (決定事項 - Kettei jikō) | Every decision, in the order taken |
-| 16 | Out of Scope (対象外 - Taishōgai) | What the first version will not do, so that nobody has to ask |
+| 16 | Out of Scope (対象外 - Taishōgai) | What the first version will not do, each with the condition that brings it back, so that nobody has to ask |
 | 17 | Glossary (用語集 - Yōgoshū) | Every term that the plan uses in a special way |
 
 - **Every heading carries its Japanese gloss**, as `## 2. Functional Requirements (機能要件 - Kinō yōken)`, in Title Case. A subsection heading may carry one too (`### Performance (パフォーマンス - Pafōmansu)`) and need not.
@@ -78,8 +79,12 @@ The sections are numbered and come in this order. A section that does not apply 
   | FR-02 | The export SHALL NOT query the database once per row. |
   ```
 
-  A section with many requirements is split under subheadings, one table each. The non-functional ones are grouped by quality, for example Performance, Reliability, Maintainability and Security, each with its own gloss. A proposed requirement that the owner has not accepted is marked *Proposed* in its row, and it is not a decision until Section 15 records it.
-- **Other tables:** Section 1's phases (when there are several), Section 6 (tool, version, reason), the ticket table of each phase in Section 13, Section 14 (risk, likelihood, mitigation), Section 15 (decisions), Section 16 (item, why) and Section 17 (term, definition). Sections 4, 5, 7 to 12 are prose, lists, diagrams and code blocks, with a table only where the content is a list of like items. Do not write a table where a sentence is clearer.
+  A section with many requirements is split under subheadings, one table each. The non-functional ones are always grouped by quality, for example Performance, Reliability, Maintainability, Security and Accessibility, each subheading with its own gloss and its own table. A proposed requirement that the owner has not accepted is marked *Proposed* in its row, and it is not a decision until Section 15 records it.
+- **Section 4 is a table** `| ID | Constraint | Detail |`, with IDs `C-01`, `C-02` and so on, a short name in the Constraint column and the fact, with its date, in the Detail column.
+- **Section 16 is a table** `| Skipped | Add when |`, under one sentence: "Each line is skipped on purpose and has the condition that brings it back." A row with no condition is not out of scope, it is a decision for Section 15.
+- **Section 14 is a table** `| Risk | Likelihood | Mitigation |`, with Likelihood one of High, Medium or Low.
+- **Other tables:** Section 1's phases (when there are several), the ticket table of each phase in Section 13, Section 15 (decisions) and Section 17 (term, definition). Section 11 is a table of case and response. Sections 5 and 7 to 10 are prose, lists, diagrams and code blocks, with a table only where the content is a list of like items. Section 6 is prose. Label a diagram's code fence `plaintext`.
+- **Separate every section with a horizontal rule** (`---`), as the header is separated from Section 1. Do not write a table where a sentence is clearer.
 - **Write the constraints as facts with a date.** "40 GiB free on 2026-03-01, gate 15 GB" ages in a way the reader can see.
 
 ### Delivery plan and phases
@@ -103,10 +108,10 @@ A ticket is one file, one change, one branch. Its name is `TICKET-P1-02.md`, and
 ```markdown
 # TICKET-P1-02: Launch from source
 
-**Phase**: 1, "A working prototype" (see the Keikakusho, Section 13.1)
-**Status**: In progress
-**Start**: After TICKET-P1-01
-**Branch**: p1-02-launch-from-source
+- **Phase**: 1, "A working prototype" (see the Keikakusho, Section 13.1)
+- **Status**: In progress
+- **Start**: After TICKET-P1-01
+- **Branch**: p1-02-launch-from-source
 
 ## Deliverable
 
@@ -161,14 +166,30 @@ Section 15 is a table of every decision, in the order taken:
 - It **does not change a decision or a gate.** It proposes the change, and the owner decides. It then applies the decision everywhere and checks by search.
 - It **does not mark a ticket Done** until the owner has reviewed it, unless the ticket says the check is automatic.
 
+### Checking a plan
+
+[`agent-rules/check-keikakusho`](../agent-rules/check-keikakusho) is a script that `uv` runs. It checks a plan against this note and prints each deviation as `path:line: message`:
+
+```bash
+agent-rules/check-keikakusho docs/Keikakusho.md
+```
+
+- **It checks the shape:** the title starts with 計画書, the header is a bullet list with a date and an author, all 17 sections are present in order with their names and glosses, a `---` rule precedes every section, and Section 6 has no table.
+- **It checks the tables:** the columns of Sections 2, 3, 4 and 14 to 17, the IDs (`FR-01`, `NFR-01`, `C-01`: padded, unique, one definition each), an RFC 2119 word in every requirement, a gloss on each `###` heading in Section 3, Likelihood values, decision numbers and dates, and the sentence that explains the Add when column.
+- **It checks the text:** every ID reference is padded and defined (a line that mentions another plan, such as "the backend plan", is not checked for a definition), no section sign, no open-questions heading or list of undecided points, and a `plaintext` label on a diagram's code fence.
+- **It cannot judge content.** A wrong Likelihood, a weak "Done when" or an invented condition passes. That stays the owner's review.
+- **Run it** before you commit a plan and after an assistant edits one. The exit status is 0 when clean, 1 when there are problems and 2 for a misuse or an unreadable file, so it can run in CI or in a hook.
+- A plan written before this format, such as one with its own section list, fails on purpose. Convert it or leave it unchecked.
+
 ### Checklist for a new plan
 
-- [ ] The title starts with 計画書, and the header has a date and an author (and an evidence link, a version and a status where they apply).
+- [ ] The title starts with 計画書, and the header is a bullet list with a date and an author (and an evidence link, a version and a status where they apply).
 - [ ] Sections 1 to 17 are present, or marked "Not applicable" with a reason.
 - [ ] Every requirement can be checked by a test or a measurement, and sits in a table with an ID.
 - [ ] Every heading has its Japanese gloss, in Title Case.
 - [ ] Each phase has a name, a ticket table and a gate.
 - [ ] Each ticket has a deliverable and an observable "Done when".
+- [ ] `agent-rules/check-keikakusho` reports no problem.
 - [ ] Section 15 lists the decisions taken so far, each with a date and a place.
 - [ ] Nothing in the plan is written as an open question.
 - [ ] Section 16 says what is out of scope.

@@ -5,6 +5,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.2.8] - 2026-12-03
+
+### Added
+
+- A checker for plans, `agent-rules/check-keikakusho`. It reports every deviation from the Keikakusho format as `path:line: message`, and exits with 1 when it finds one.
+
+### Changed
+
+- The Keikakusho note fixes more of a plan's format: Constraints (Section 4) and Out of scope (Section 16, with the condition that brings each item back) are tables, risks have a Likelihood column, non-functional requirements are always grouped by quality, the tech stack is prose, diagrams use a `plaintext` fence, and a rule separates every section.
+- The header fields of a plan and of a ticket are a bullet list (`- **Date**: …`), because lines without bullets render as one paragraph. The checker reports a field written without a bullet.
+
 ## [0.2.7] - 2026-11-26
 
 ### Changed

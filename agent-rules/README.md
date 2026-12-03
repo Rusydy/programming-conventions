@@ -19,6 +19,7 @@ These files make Claude Code follow the conventions in this repository in every 
 | `rules/vue.md` | `~/.claude/rules/vue.md` | Vue 3.5, loaded for `*.vue`; adds to `typescript.md` |
 | `rules/wails.md` | `~/.claude/rules/wails.md` | Wails v3, loaded for `build/config.yml`, the Taskfiles under `build/`, `frontend/bindings/` and `frontend/e2e/`; adds to `golang.md`, `svelte.md` and `typescript.md` |
 | `rules/typescript.md` | `~/.claude/rules/typescript.md` | TypeScript, loaded for `*.ts`, `*.tsx`, `*.mts`, `*.cts` and `tsconfig.json` |
+| `check-keikakusho` | Run in place | A `uv` script that checks a Keikakusho against the plan format and reports `path:line: message`; the digest tells Claude to run it after it writes or edits a plan |
 | `CLAUDE-block.md` | Append to `~/.claude/CLAUDE.md` | An index that loads in every session and says which rule to read first |
 
 Next.js has no digest. Its notes apply through the bundled Next.js docs and the project's `AGENTS.md`, as [nextjs-conventions](../nextjs-conventions/01-principles-and-sources.md) explains. Python's notes are in [python-conventions](../python-conventions/01-principles-and-sources.md).
