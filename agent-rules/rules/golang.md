@@ -7,7 +7,7 @@ paths:
 ---
 # Go conventions (every project)
 
-Write idiomatic, readable Go. Follow the language's and the toolchain's conventions instead of inventing configuration ("convention over configuration"). This file is a digest of the notes in the `golang-conventions` folder of the programming-conventions repository, which hold the reasons, sources and compiled examples. Read the matching note before a large change or when a rule here is unclear. The digest was synced with the notes on 2026-10-26; update it by hand whenever a note changes.
+Write idiomatic, readable Go. Follow the language's and the toolchain's conventions instead of inventing configuration ("convention over configuration"). This file is a digest of the notes in the `golang-conventions` folder of the programming-conventions repository, which hold the reasons, sources and compiled examples. Read the matching note before a large change or when a rule here is unclear. The digest was synced with the notes on 2026-12-03; update it by hand whenever a note changes.
 
 ## How to apply
 
@@ -44,6 +44,7 @@ func buildLookup(names []string) (index map[string]int) {
 - CI is GitLab CI: run the checks as three jobs, `test`, `lint` (a pinned `golangci/golangci-lint` image) and `govulncheck` (a pinned version).
 - One `go.mod` per repository. Run `go mod tidy`; commit `go.mod` and `go.sum`. Pin developer tools with `tool` directives (Go 1.24+), not `tools.go`. After raising the `go` directive, run `go fix ./...` and commit the result separately.
 - Start flat. Library: root package plus `internal/`. Service: `cmd/<name>/main.go` plus `internal/<package>/`. No `pkg/`; `golang-standards/project-layout` is not an official standard. An existing service keeps its layout: put new code where the repository already puts that kind of code.
+- Non-Go assets stay outside `internal/` (`migrations/`, `deploy/`). `//go:embed` cannot reach a parent folder, so an embedded folder gets its own one-file package: `migrations/migrations.go` exports `var Files embed.FS`.
 - Packages by responsibility (`loan`, `report`), not by layer (`controller`, `service`, `repository`, `model`). No `util`, `common`, `helper`, `types`, `api` or `interfaces` packages.
 - Keep `main` thin: it calls `run(ctx, args, getenv, stdout, stderr)` and turns the error into an exit code. `os.Exit` and `log.Fatal` only in `main`.
 - File names are lower-case, with no `_impl.go` and no accidental `_linux`, `_windows` or `_arm64` suffix. Fixtures live in `testdata/`.
@@ -107,9 +108,10 @@ func buildLookup(names []string) (index map[string]int) {
 ## Services
 
 - Stdlib first: `net/http` (`ServeMux` patterns such as `GET /loans/{code}`), `database/sql` and `log/slog`. Follow the project's framework when one exists. The `database/sql` drivers are `go-sql-driver/mysql` and `pgx/v5/stdlib`; a new service gets no ORM.
-- Migrations: numbered, forward-only SQL files embedded with `//go:embed` and applied with `golang-migrate`; never edit a merged migration. Traces and metrics only when needed, then OpenTelemetry (`otelhttp`, `otelsql`) and no vendor agent in a new service.
+- Migrations: numbered, forward-only SQL files embedded with `//go:embed` and applied with `golang-migrate`; never edit a merged migration. Do not `Close` a `migrate.Migrate` built with `WithInstance(db, ...)`: it closes `db` too. Traces and metrics only when needed, then OpenTelemetry (`otelhttp`, `otelsql`) and no vendor agent in a new service.
 - Config: read the environment once at start-up into a typed struct, validate it, fail fast, keep defaults in code, pass `getenv` for tests, and never log secrets.
 - Logging: one `*slog.Logger` passed in; constant messages with attributes for data; the `...Context` methods; never log secrets or personal data (implement `slog.LogValuer`).
+- Register every route in one `routes()` method on the server type, in `routes.go` beside the handlers; it returns the `http.Handler` with middleware applied. When a path comes from configuration, say so in its comment.
 - Always set `http.Server` timeouts (at least `ReadHeaderTimeout`). Never use `http.DefaultClient` or `http.Get` in production; use `http.NewRequestWithContext`, close `resp.Body`, retry only idempotent requests with backoff and jitter, limit request bodies with `http.MaxBytesReader`, and shut down gracefully with `signal.NotifyContext` and `Shutdown`.
 - SQL: placeholders only, the `...Context` methods, `defer rows.Close()` and a check of `rows.Err()`, `defer tx.Rollback()` straight after `BeginTx`, and an explicit pool configuration.
 - Security: `crypto/rand` for secrets, constant-time comparisons, never `InsecureSkipVerify`, `filepath.IsLocal` or `os.Root` for user-supplied paths, `html/template` for HTML, and `govulncheck`.

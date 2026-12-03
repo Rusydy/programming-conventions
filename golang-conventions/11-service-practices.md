@@ -77,6 +77,20 @@ func newServer(cfg Config, handler http.Handler) (srv *http.Server) {
 }
 ```
 
+- Register every route in one place: a `routes()` method on the server type, in `routes.go` beside the handlers. It builds the mux, wraps it in the middleware and returns the `http.Handler`, so one short file shows the whole HTTP surface. Handler bodies live in the files of their concern. When a path comes from configuration, say so in the method's comment, because a search for the literal path will not find it.
+
+```go
+// routes registers every endpoint of the service, so that one file shows its whole HTTP surface.
+func (s *Server) routes() (handler http.Handler) {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /healthz", s.health)
+	mux.HandleFunc("GET /loans/{code}", s.getLoan)
+	mux.HandleFunc("POST /loans", s.createLoan)
+	handler = s.logRequests(mux)
+	return handler
+}
+```
+
 - Keep handlers thin: decode, call the service, encode. Write middleware as `func(next http.Handler) (handler http.Handler)`.
 - Limit request bodies with `http.MaxBytesReader`, decode strictly ([JSON and struct tags](07-types-and-data.md#json-and-struct-tags)), and set the `Content-Type` header.
 - Use `r.Context()` for downstream calls. Do not start a goroutine that outlives the request unless you detach it on purpose with `context.WithoutCancel`.
@@ -132,7 +146,30 @@ func fetch(ctx context.Context, client *http.Client, url string) (body []byte, e
 ### Database
 
 - Use `database/sql` with the database's standard driver: `github.com/go-sql-driver/mysql` for MySQL and `github.com/jackc/pgx/v5/stdlib` for PostgreSQL. Do not add an ORM or a query builder to a new service. An existing project keeps the query layer it has. Take the native `pgx` interface only when you need `COPY` or `LISTEN` and `NOTIFY`, which `database/sql` hides.
-- Keep schema changes in numbered, forward-only SQL files in a `migrations/` folder, embed them with `//go:embed`, and apply each file once with `golang-migrate` (its `iofs` source). Never edit a migration after it has been merged.
+- Keep schema changes in numbered, forward-only SQL files in a `migrations/` folder, embed them with `//go:embed` through the folder's own package ([project layout](04-project-layout.md#rules-for-folders-and-packages)), and apply each file once with `golang-migrate` (its `iofs` source). Never edit a migration after it has been merged.
+- When you pass your `*sql.DB` to a driver's `WithInstance`, do not call `Close` on the `migrate.Migrate` instance: the postgres, pgx, mysql and sqlite3 drivers then close that `*sql.DB` too.
+
+```go
+func migrateUp(db *sql.DB) (err error) {
+	source, err := iofs.New(migrations.Files, ".")
+	if err != nil {
+		return fmt.Errorf("read migrations: %w", err)
+	}
+	driver, err := pgx.WithInstance(db, &pgx.Config{})
+	if err != nil {
+		return fmt.Errorf("prepare migrations: %w", err)
+	}
+	migrator, err := migrate.NewWithInstance("iofs", source, "pgx5", driver)
+	if err != nil {
+		return fmt.Errorf("prepare migrations: %w", err)
+	}
+	// Do not call migrator.Close: it would also close db, which the caller owns.
+	if err = migrator.Up(); err != nil && !errors.Is(err, migrate.ErrNoChange) {
+		return fmt.Errorf("apply migrations: %w", err)
+	}
+	return nil
+}
+```
 - Use the `...Context` methods (`QueryContext`, `ExecContext`, `BeginTx`). Pass every value as a placeholder argument and never build SQL with string concatenation or `fmt.Sprintf`. The placeholder syntax depends on the driver (`?` for MySQL, `$1` for PostgreSQL).
 - Close `rows` with `defer rows.Close()` and check `rows.Err()` after the loop. The `sqlclosecheck` and `rowserrcheck` linters check both.
 - Keep transactions short, with no network calls inside. Defer the rollback straight away; it is a no-op after a successful commit.
@@ -177,4 +214,6 @@ func transfer(ctx context.Context, db *sql.DB) (err error) {
 - Release notes: [Go 1.22](https://go.dev/doc/go1.22) (`ServeMux` patterns, `sql.Null`), [Go 1.24](https://go.dev/doc/go1.24) (`os.Root`, `rand.Text`), [Go 1.25](https://go.dev/doc/go1.25) (vet `hostport`), [Go 1.26](https://go.dev/doc/go1.26) (`slog.NewMultiHandler`), [Go 1.27](https://go.dev/doc/go1.27) (HTTP/1 body draining).
 - The `LoadConfig`, `newServer`, `serve`, `fetch`, `transfer` and `Token` blocks compile, pass `go vet` and run in tests under `-race` in a scratch module (Go 1.26.3, 2026-10-21).
 - pkg.go.dev imported-by counts on 2026-10-26: `golang-migrate/migrate/v4` 5,219 and `goose/v3` 1,725; `jackc/pgx/v5` 12,050 and `lib/pq` 57,719; `go-sql-driver/mysql` 55,215; `gorm.io/gorm` 86,926; `jmoiron/sqlx` 27,167; `go.opentelemetry.io/otel` 16,050, `otelhttp` 2,776 and `XSAM/otelsql` 213; `newrelic/go-agent/v3/newrelic` 899. GitHub shows `jackc/pgx` at v5.11.0 (2026-09-07) and `lib/pq` at v1.12.3 (2026-04-03), both active.
+- [How I write HTTP services in Go after 13 years](https://grafana.com/blog/how-i-write-http-services-in-go-after-13-years/) (Mat Ryer, Grafana Labs, 2024): one routes file that maps the entire API surface.
+- The `routes` and `migrateUp` blocks compile, pass `go vet` and run in tests under `-race` in a scratch module (Go 1.26.10, golang-migrate v4.20.1 with `database/pgx/v5`, 2026-12-03). The `Close` behaviour is from the driver sources in v4.20.1: `WithInstance` keeps the `*sql.DB`, and each driver's `Close` calls `db.Close()`.
 - The [pgx README](https://github.com/jackc/pgx#choosing-between-the-pgx-and-databasesql-interfaces) states that `LISTEN` and `NOTIFY` and `COPY` are not available through `database/sql`.

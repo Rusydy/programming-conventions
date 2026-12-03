@@ -27,7 +27,9 @@ repo/
 │   ├── auth/
 │   ├── loan/
 │   └── report/
-├── migrations/            # non-Go files stay outside internal/
+├── migrations/            # SQL files, plus migrations.go that embeds them
+│   ├── migrations.go
+│   └── 0001_create_loans.up.sql
 └── deploy/
 ```
 
@@ -40,6 +42,19 @@ repo/
 - **Organise by responsibility, not by layer.** Name packages after what they provide (`loan`, `report`, `auth`), not after technical layers (`controller`, `service`, `repository`). Layer packages invite import cycles and names such as `service.LoanService`. Go Code Review Comments lists `util`, `common`, `misc`, `api`, `types` and `interfaces` as meaningless package names. The Google guide adds `utility`, `helper`, `model` and `testhelper`.
 - **Keep the tree shallow.** One or two levels under `internal/` is usually enough. A sub-package marks a separate responsibility, not a category.
 - **Keep non-Go assets outside `internal/`,** in plainly named folders such as `migrations/` and `deploy/`. Embed files that the binary needs at run time (SQL, templates) with `//go:embed`.
+- **Give an embedded asset folder its own one-file package.** A `//go:embed` pattern cannot name a parent folder (`../migrations` is rejected), so a package in `internal/` cannot embed `migrations/` directly. Put a `migrations.go` in the folder that exports the files as an `embed.FS`, and import that package where the files are used. An `embed.FS` is read-only, so the exported variable is not mutable package state.
+
+```go
+// Package migrations holds the numbered, forward-only SQL migrations.
+package migrations
+
+import "embed"
+
+// Files holds the migration files, named NNNN_title.up.sql for golang-migrate.
+//
+//go:embed *.sql
+var Files embed.FS
+```
 
 ### Files
 
@@ -87,3 +102,4 @@ func run(ctx context.Context, args []string, getenv func(key string) (value stri
 - [golang-standards/project-layout](https://github.com/golang-standards/project-layout): README disclaimer that it is not an official standard.
 - [Go Code Review Comments](https://go.dev/wiki/CodeReviewComments): Package Names. [Google Go Style Decisions](https://google.github.io/styleguide/go/decisions): package names. [Uber Go Style Guide](https://github.com/uber-go/guide/blob/master/style.md): Exit in Main.
 - `go help packages` (`testdata` is ignored) and `go help buildconstraint` (file-name constraints), Go 1.26.3.
+- [`embed`](https://pkg.go.dev/embed) package documentation: patterns may not contain `.` or `..` path elements, so a package embeds only files in its own folder and below. The `migrations` block compiles, passes `go vet` and is read by `iofs.New(migrations.Files, ".")` in a scratch module (Go 1.26.10, golang-migrate v4.20.1, 2026-12-03).
