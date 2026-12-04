@@ -8,6 +8,7 @@ These files make Claude Code follow the conventions in this repository in every 
 | --- | --- | --- |
 | `rules/bash.md` | `~/.claude/rules/bash.md` | Bash, loaded when a shell file is read or edited |
 | `rules/bruno.md` | `~/.claude/rules/bruno.md` | Bruno API collections, loaded for `opencollection.yml` and for YAML, Markdown and `.env.sample` files under a `bruno/` folder |
+| `rules/comments.md` | `~/.claude/rules/comments.md` | Comments in every language, loaded for Go, Python, TypeScript, JavaScript, Vue, Svelte, Kotlin, shell and SQL files; covers what to comment, keeping plan IDs and history out of code, TODOs, test names and messages; adds to the language digests |
 | `rules/golang.md` | `~/.claude/rules/golang.md` | Go, loaded for `*.go` and `go.mod` |
 | `rules/infra.md` | `~/.claude/rules/infra.md` | Infrastructure, loaded for Dockerfiles, Compose files, nginx configuration, CI files, systemd units, SSH, fail2ban and Docker daemon configuration, `.env.example` and runbooks |
 | `rules/kmp.md` | `~/.claude/rules/kmp.md` | Kotlin Multiplatform, loaded for Kotlin files in `src/*Main` and `src/*Test` and for the build files of the standard module names; adds to `kotlin.md` |
@@ -26,6 +27,8 @@ These files make Claude Code follow the conventions in this repository in every 
 Next.js has no digest. Its notes apply through the bundled Next.js docs and the project's `AGENTS.md`, as [nextjs-conventions](../nextjs-conventions/01-principles-and-sources.md) explains. Python's notes are in [python-conventions](../python-conventions/01-principles-and-sources.md).
 
 `infra.md` is the digest of [infra-conventions](../infra-conventions/01-principles-and-sources.md). Its `paths` list names the files that define how a service runs: Dockerfiles and `.dockerignore`, Compose files, `nginx.conf` and the `.conf` files under an `nginx` folder, `.gitlab-ci.yml` and GitHub workflow files, `.service` and `.timer` units, `sshd_config.d` drop-ins, fail2ban `.local` files, `daemon.json`, `.env.example` and `runbook.md`. It does not match a deploy or backup script (Bash scripts load `bash.md`) or an `authorized_keys` line, so ask Claude to read `infra.md` first when you change those. `*.service` and `*.timer` are broad names, so the digest also loads for a file with one of those names that is not a systemd unit; it then has nothing to apply.
+
+`comments.md` is the digest of [the comments note](../sdlc-conventions/07-comments.md). It loads next to the language digests and replaces none of them: they keep the exact form of a doc comment, and it holds what every language shares. Its `paths` list names the source files of the languages in this repository and `*.sql`. A file in another language does not load it, so ask Claude to read `comments.md` first when you change one.
 
 `sdlc.md` is the digest of [sdlc-conventions](../sdlc-conventions/01-principles-and-sources.md). Its `paths` list names the files of the process: `CHANGELOG.md`, `Keikakusho*.md`, `TICKET-*.md` and numbered records under `docs/decisions/`. A commit message, a tag or a release touches none of them, so `CLAUDE-block.md` tells Claude to read it before it commits, tags or releases. Ask Claude to read it first when you start a plan from an empty folder.
 

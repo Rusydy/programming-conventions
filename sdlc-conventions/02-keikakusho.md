@@ -159,6 +159,10 @@ Section 15 is a table of every decision, in the order taken:
 - **Keep it short.** A plan that is read is a plan that is used. When it grows past what one person reads in one sitting, move history, research and withdrawn text to `archive/`, and keep the full copy there under a dated name.
 - **Review the plan at each gate**: read it from the top and fix what is stale before the next phase starts.
 
+### IDs stay out of the code
+
+Plan and ticket IDs belong in the plan, the tickets, commit messages and pull requests, never in code. A comment must make sense to someone who has only the code, so it states the rule and its reason in words. The full rule and its exceptions are in [the comments note](07-comments.md#ids-origins-and-history-stay-out).
+
 ### Agents and the plan
 
 - An assistant **reads the plan before it starts a ticket**, and reads the ticket's section in full.

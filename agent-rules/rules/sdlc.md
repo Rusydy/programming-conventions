@@ -11,7 +11,7 @@ paths:
 ---
 # SDLC conventions (every project)
 
-Plan, track, record and release in the same shape every time. This file is a digest of the notes in the `sdlc-conventions` folder of the programming-conventions repository, which hold the reasons and sources. Read the matching note before a large change or when a rule here is unclear. The digest was synced with the notes on 2026-12-03; update it by hand whenever a note changes.
+Plan, track, record and release in the same shape every time. This file is a digest of the notes in the `sdlc-conventions` folder of the programming-conventions repository, which hold the reasons and sources. Read the matching note before a large change or when a rule here is unclear. The digest was synced with the notes on 2026-12-04; update it by hand whenever a note changes.
 
 Writing a commit message, a tag or a release touches none of the files above, so read this rule first before you commit, tag, release or write a plan.
 
@@ -33,6 +33,7 @@ Writing a commit message, a tag or a release touches none of the files above, so
 - Check a plan with `agent-rules/check-keikakusho PLAN.md` (in the programming-conventions repository) after writing or editing it, and fix every line it reports. It checks the shape, the tables, the IDs and the references; it cannot judge content.
 - Phases are `P1`, `P2`, named by result, each ending at a gate `G1`, `G2` (the owner decides). A phase has a ticket table: Ticket, Deliverable, Done when. "Done when" is observable (a command passes, a file exists, a number is measured).
 - Tickets: `tickets/Phase-0N/TICKET-PN-NN.md`, written when the phase starts. One ticket is one change on one branch. Fields, as a bullet list like the plan's: Phase, Status, Start, Branch, then Deliverable, Done when, Notes, and dated Progress entries (`Done:`, `Not run:`, `Found:`, `Blocked:`). Status: Not started, In progress, Blocked, Done on date, Dropped. The plan wins over a ticket. A problem found outside the ticket becomes its own ticket.
+- IDs stay out of the code: plan and ticket IDs belong in the plan, tickets, commits and pull requests, never in comments, test names, test data or messages. The full rule and its exceptions are in `~/.claude/rules/comments.md` (note `sdlc-conventions/07-comments.md`).
 - Decisions (Section 15): a table of `#`, Decision, Date, Where, in the order taken. Never reuse a number; a withdrawn decision stays with "Withdrawn on date: why". When a decision is taken, change every dependent section in one pass and verify by searching for the old wording.
 - Change the plan in the same pull request as the code that makes it wrong. Raise the version and date, update Status. Move history and research to `archive/` with a dated name. Do not change a decision or a gate yourself; propose it. Do not mark a ticket Done before the owner has reviewed it. Name what was run and what was not in Progress.
 

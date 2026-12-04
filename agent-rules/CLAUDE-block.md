@@ -16,6 +16,7 @@ Before you write or change code in one of these languages, or the infrastructure
 - Next.js: follow the bundled docs in `node_modules/next/dist/docs/` when the project has them, and the `nextjs-conventions` folder of the programming-conventions repository.
 - Infrastructure (Dockerfiles, Compose files, nginx and CI configuration, systemd units, SSH, fail2ban and Docker daemon settings, runbooks, deploy and backup scripts): `~/.claude/rules/infra.md`, together with `bash.md` for scripts
 - Bruno API collections (`opencollection.yml`, files under a `bruno/` folder): `~/.claude/rules/bruno.md`
+- Comments, in every language above (comments, doc comments, TODOs, test names, test data, log and error messages): `~/.claude/rules/comments.md`
 - SDLC (`CHANGELOG.md`, `Keikakusho*.md`, `TICKET-*.md`, decision records in `docs/decisions/`): `~/.claude/rules/sdlc.md`. Read it before you write a commit message, tag, release or plan, even when no such file is open
 
 A project's own documented conventions come first. The rules apply where the project is silent. Generated code is exempt.

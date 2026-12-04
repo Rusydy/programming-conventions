@@ -5,6 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.2.10] - 2026-12-04
+
+### Added
+
+- A note on comments for every language (`sdlc-conventions/07-comments.md`): a comment says why and the code says what; what to comment and what not to; plan and ticket IDs, "as the owner asked" and the history of how the code changed stay out of comments, test names, test data and messages, with named exceptions (plan documents and Git text, a TODO naming an open ticket, public stable references, an external authority or owning role, history that explains a rule still in force, runtime data); TODOs; keeping comments true; and the rules for an assistant. With its own agent rule (`agent-rules/rules/comments.md`), which loads for source files, and a line in the agent-rules index. The Keikakusho note and the SDLC rule point to it.
+
 ## [0.2.9] - 2026-12-03
 
 ### Added
@@ -100,7 +106,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Python conventions, including security, platform practices and modern Python by release.
 - Kotlin Multiplatform conventions for Compose, concurrency, testing and releases.
 
-[Unreleased]: https://github.com/Rusydy/programming-conventions/compare/v0.2.9...HEAD
+[Unreleased]: https://github.com/Rusydy/programming-conventions/compare/v0.2.10...HEAD
+[0.2.10]: https://github.com/Rusydy/programming-conventions/compare/v0.2.9...v0.2.10
 [0.2.9]: https://github.com/Rusydy/programming-conventions/compare/v0.2.8...v0.2.9
 [0.2.8]: https://github.com/Rusydy/programming-conventions/compare/v0.2.7...v0.2.8
 [0.2.7]: https://github.com/Rusydy/programming-conventions/compare/v0.2.6...v0.2.7
