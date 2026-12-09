@@ -29,7 +29,7 @@ Names carry the meaning that types cannot, so write descriptive names in the cas
 - Do not repeat types in a doc comment. Leave out `@param` and `@returns` lines that only restate the name and the type, and keep the ones that add information (units, limits, side effects).
 - Explain why, not what. Record constraints, trade-offs and surprising behaviour. Delete commented-out code, because Git keeps the history.
 - Write `TODO(owner): ...` with an owner or a ticket. Mark deprecated API with `@deprecated` and the replacement.
-- Write comments and doc comments in English, with American spelling. The language, the standard library and the DOM documentation use American spelling, and the identifiers follow it (`normalize`, `color`), so a comment that spells a word like its identifier turns up in the same search. Existing comments stay as they are.
+- Write new comments, doc comments and new names in English, with British spelling (`normalise`, `colour`), by the team's decision of 2026-12-07. Existing comments and names stay as they are. The language, the standard library and the DOM documentation use American spelling and their identifiers follow it (`color`, `backgroundColor`), so a name that must match them keeps that spelling, and a comment that uses the British spelling of such a name does not turn up in the same search: write the name as it is, in code spans.
 
 ```ts
 /**

@@ -97,7 +97,7 @@ export async function loadAccount(userId: string): Promise<Account> {
 
 Pages read on 2026-10-26:
 
-- [Google TypeScript Style Guide](https://google.github.io/styleguide/tsguide.html): prefer function declarations for named functions, arrow functions for callbacks, parameter initializers, `override`, no container classes, disallowed class patterns.
+- [Google TypeScript Style Guide](https://google.github.io/styleguide/tsguide.html): prefer function declarations for named functions, arrow functions for callbacks, parameter initialisers, `override`, no container classes, disallowed class patterns.
 - The `recommended-type-checked` rules of `typescript-eslint@8.72.0` ([shared configs](https://typescript-eslint.io/users/configs)): `no-floating-promises`, `no-misused-promises`, `require-await`, `await-thenable`, `prefer-promise-reject-errors`.
 - The two code blocks compiled under the Next.js baseline of [tsconfig](03-tsconfig.md#baseline-for-a-nextjs-application) with TypeScript 5.9.3 and passed the lint config of [setup](02-project-setup-and-tooling.md#linting) without a finding. `toSorted` ran on Node.js 22.14.0.
 - Class counts come from the TypeScript syntax tree of both repositories, run on 2026-10-26.
