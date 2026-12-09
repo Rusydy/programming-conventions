@@ -16,7 +16,7 @@ Use the layers and the unidirectional data flow of the [Kotlin set](../kotlin-co
 ### ViewModel
 
 - Use the AndroidX `ViewModel` in common code, not a home-grown base class. With shared Compose UI add `org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose` to `commonMain`. With a shared ViewModel and a native UI add `androidx.lifecycle:lifecycle-viewmodel` as an `api` dependency, so that the iOS framework exports it.
-- Non-JVM targets have no type reflection, so a `viewModel()` call needs an initializer or a factory: `viewModel { OrderViewModel(repository) }`. With Koin use `koinViewModel()`; with Metro use `metroViewModel()`.
+- Non-JVM targets have no type reflection, so a `viewModel()` call needs an initialiser or a factory: `viewModel { OrderViewModel(repository) }`. With Koin use `koinViewModel()`; with Metro use `metroViewModel()`.
 - On the desktop target add `kotlinx-coroutines-swing`. `viewModelScope` runs on `Dispatchers.Main.immediate`, which the desktop JVM does not have without it ([concurrency](08-concurrency-memory-and-ios-interop.md#dispatchers)).
 - Keep every ViewModel rule of the Kotlin set: one ViewModel per screen, no `Context` or `Activity`, one `uiState` property of type `StateFlow<ScreenUiState>`, a private `MutableStateFlow` behind an explicit backing field on Kotlin 2.4, and no events from the ViewModel to the UI.
 - With Navigation 3, scope each ViewModel to its navigation entry. Pass `rememberSaveableStateHolderNavEntryDecorator()` and `rememberViewModelStoreNavEntryDecorator()` as `entryDecorators` of `NavDisplay`. Without them the ViewModel is tied to the Activity and lives on after the user leaves the screen.
@@ -64,7 +64,7 @@ fun OrderScreen(viewModel: OrderViewModel = koinViewModel()) {
 
 Pages read on 2026-11-06:
 
-- [Multiplatform ViewModel](https://kotlinlang.org/docs/multiplatform/compose-viewmodel.html): dependencies, the reflection limit and initializers, desktop and `kotlinx-coroutines-swing`, scoping with Navigation 3, Koin and Metro, the levels of code sharing, the iOS case.
+- [Multiplatform ViewModel](https://kotlinlang.org/docs/multiplatform/compose-viewmodel.html): dependencies, the reflection limit and initialisers, desktop and `kotlinx-coroutines-swing`, scoping with Navigation 3, Koin and Metro, the levels of code sharing, the iOS case.
 - [Navigation 3 in Compose Multiplatform](https://kotlinlang.org/docs/multiplatform/compose-navigation-3.html), [Navigation and routing](https://kotlinlang.org/docs/multiplatform/compose-navigation-routing.html) (browser history is Experimental), [Lifecycle](https://kotlinlang.org/docs/multiplatform/compose-lifecycle.html), what's new in Compose Multiplatform 1.10 (`PredictiveBackHandler()` deprecated, Navigation 3 support).
 - [Recommended project structure](https://kotlinlang.org/docs/multiplatform/multiplatform-project-recommended-structure.html) (a `DrawableResource` in a model ties it to the UI module), the tutorial [Native UI: Shared logic for REST API requests](https://kotlinlang.org/docs/multiplatform/multiplatform-upgrade-app.html) (`collectAsStateWithLifecycle()` in `sharedUI/src/commonMain`).
 - Library source: [`FlowExt.kt`](https://github.com/androidx/androidx/blob/androidx-main/lifecycle/lifecycle-runtime-compose/src/commonMain/kotlin/androidx/lifecycle/compose/FlowExt.kt) of `lifecycle-runtime-compose` declares `collectAsStateWithLifecycle` in `commonMain`.

@@ -68,7 +68,7 @@ fun confirm(order: Order?): String {
 - Use extension functions liberally for code that works mainly on one object. Keep their visibility as small as makes sense: a local function, a member extension, or a `private` top-level function. Put an extension that every client of the class needs in the file of the class; put one for a single client next to that client. Do not create a file only to collect the extensions of a type.
 - Remember that extensions are resolved statically, from the declared type of the receiver, and that a member function takes precedence over an extension with the same receiver type, name and compatible arguments.
 - Declare a function `infix` only when it works on two objects that play a similar role (`and`, `to`, `zip`), and never when it mutates the receiver.
-- Pass a lambda outside the parentheses when it is the last parameter. Avoid several labeled returns in one lambda, and never use a labeled return on its last statement.
+- Pass a lambda outside the parentheses when it is the last parameter. Avoid several labelled returns in one lambda, and never use a labelled return on its last statement.
 - Give a function type or a generic type that you repeat a `typealias`. A `typealias` is only another name: it does not create a new type, so `UserId` and `OrderId` aliases for `String` can still be mixed up. Use a `value class` for that ([types](06-null-safety-and-types.md#value-classes)).
 - Use string templates and `"""` blocks instead of concatenation and `\n` escapes ([style](04-naming-comments-and-style.md#omit-what-the-language-already-says)).
 
