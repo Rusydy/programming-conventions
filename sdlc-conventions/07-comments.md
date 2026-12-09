@@ -68,7 +68,7 @@ The same rules apply to the other text that lives in code and outlives the plan:
 ### Writing
 
 - **Full sentences in plain English**, starting with a capital and ending with a full stop, except where the language's doc form says otherwise.
-- **Spelling follows the language's convention** (American English for Go, as Go's own documentation uses).
+- **Spelling is British English in every language** (`behaviour`, `normalise`, `colour`), by the team's decision of 2026-12-07, for new comments and new names only. Text and names that already exist keep their spelling, and a name that must match a library, an API, a wire format or a database keeps the spelling it has there. The standard libraries of Go and TypeScript use American English.
 - **No jokes, blame or feelings** ("this is a hack", "don't ask"). Say what the constraint is.
 - **One idea per comment.** Two reasons get two sentences.
 
