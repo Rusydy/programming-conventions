@@ -25,7 +25,7 @@ These are one developer's choices. The notes flag the places where they go beyon
 | Kotlin Multiplatform | [`kmp-conventions/`](kmp-conventions/) | The multiplatform layer on top of the Kotlin set: project setup with the Android-KMP library plugin, module structure and source sets, `expect`/`actual` and platform code, dependencies, architecture and navigation, Compose Multiplatform, concurrency and the iOS boundary, testing and CI, modern Kotlin Multiplatform by release |
 | Next.js | [`nextjs-conventions/`](nextjs-conventions/) | App Router projects: routing, Server and Client Components, data fetching and caching, forms, errors and loading, metadata, styling and assets, security, testing, deployment and self-hosting, version policy |
 | Nuxt | [`nuxt-conventions/`](nuxt-conventions/) | Nuxt 4 applications on top of the Vue set: setup with `create-nuxt`, `nuxt typecheck`, `@nuxt/eslint` and Prettier, the `app/`, `server/` and `shared/` layout and auto-imports, pages, layouts and middleware, data fetching with `useFetch`, server routes with Zod validation, state and runtime configuration, errors and security, rendering modes, SEO and performance, testing with `@nuxt/test-utils`, deployment with the `node-server` preset behind nginx, TypeScript in Nuxt, modern Nuxt by release |
-| Python | [`python-conventions/`](python-conventions/) | Tooling with uv, Ruff, mypy and pytest, project layout, naming and style, idiomatic use, types and data modeling, API and class design, errors and logging, concurrency and async, testing, security and dependencies, platform practices (scripts and Django), modern Python by release |
+| Python | [`python-conventions/`](python-conventions/) | Tooling with uv, Ruff, mypy and pytest, project layout, naming and style, idiomatic use, types and data modelling, API and class design, errors and logging, concurrency and async, testing, security and dependencies, platform practices (scripts and Django), modern Python by release |
 | SDLC | [`sdlc-conventions/`](sdlc-conventions/) | The process around the code: the Keikakusho (plan, phases, gates, tickets and decisions), the changelog in Keep a Changelog form and Semantic Versioning, Git branches and Conventional Commits, decision records, the release process, and how to comment code |
 | Svelte | [`svelte-conventions/`](svelte-conventions/) | Svelte 5 in runes mode for plain Vite apps, such as a Wails frontend: project setup with `svelte-check`, ESLint and Prettier, layout and naming, runes and reactivity, components, props and snippets, events, bindings and attachments, state sharing and context, templates, styling and accessibility, errors and async, testing with Vitest Browser Mode, TypeScript in Svelte, modern Svelte by release |
 | SvelteKit | [`sveltekit-conventions/`](sveltekit-conventions/) | SvelteKit 3 applications on top of the Svelte set: setup with `sv` and `vite.config`, layout and routing, `load` and data fetching, form actions, state and navigation, hooks, errors and security, rendering, SEO and performance, testing, deployment with `adapter-node` behind nginx, TypeScript in SvelteKit, modern SvelteKit by release |
@@ -33,7 +33,7 @@ These are one developer's choices. The notes flag the places where they go beyon
 | Vue | [`vue-conventions/`](vue-conventions/) | Vue 3.5 with `<script setup>` for plain Vite apps: project setup with `create-vue`, `vue-tsc`, ESLint and Prettier, layout and naming by the Vue style guide, reactivity, components, props, emits and slots, templates, styling and accessibility, composables, state management with Pinia and provide/inject, routing and data fetching, errors and async code, performance and security, testing with Vitest Browser Mode, TypeScript in Vue, modern Vue by release |
 | Wails | [`wails-conventions/`](wails-conventions/) | Wails v3 desktop apps on top of the Go and Svelte sets: setup with the pinned CLI, project layout, application lifecycle, services and bindings, events and windows, the Svelte frontend, security, testing with a headless server build, build, signing and distribution, modern Wails by release |
 
-## How each set is organized
+## How each set is organised
 
 - `01-principles-and-sources.md` holds the rules that every project in the set follows, the order in which sources win when they disagree, how to apply the notes to existing code, and the sources the set was written from. Read it first.
 - The numbered notes after it cover one topic each, in reading order. Each one has a summary, its rules, and a list of its sources.
@@ -110,11 +110,11 @@ Corrections and additions are welcome. For a wrong or outdated fact, open an iss
 - Keep each pull request to one topic.
 - By contributing, you agree that your text is licensed under [CC BY 4.0](LICENSE) and your code samples under the [MIT License](LICENSE-CODE), the same as the rest of the repository. You keep credit for your own contribution through the Git history.
 
-## License
+## Licence
 
 - The text in this repository (the notes, the digests in `agent-rules/`, and this README) is licensed under [CC BY 4.0](LICENSE). You may share and adapt it if you give credit.
 - The code samples in the notes are licensed under the [MIT License](LICENSE-CODE).
-- The notes summarise upstream guides and documentation. Those sources keep their own licenses, and any quoted material stays under them.
+- The notes summarise upstream guides and documentation. Those sources keep their own licences, and any quoted material stays under them.
 
 ### Attribution
 

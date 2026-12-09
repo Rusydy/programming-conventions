@@ -13,7 +13,7 @@ paths:
 ---
 # TypeScript conventions (every project)
 
-Write type-safe, readable TypeScript. Follow the compiler's, the toolchain's and the language's conventions instead of inventing configuration ("convention over configuration"). This file is a digest of the notes in the `typescript-conventions` folder of the programming-conventions repository, which hold the reasons, sources and checked examples. Read the matching note before a large change or when a rule here is unclear. The digest was synced with the notes on 2026-11-19; update it by hand whenever a note changes.
+Write type-safe, readable TypeScript. Follow the compiler's, the toolchain's and the language's conventions instead of inventing configuration ("convention over configuration"). This file is a digest of the notes in the `typescript-conventions` folder of the programming-conventions repository, which hold the reasons, sources and checked examples. Read the matching note before a large change or when a rule here is unclear. The digest was synced with the notes on 2026-12-07; update it by hand whenever a note changes.
 
 ## How to apply
 
@@ -122,7 +122,7 @@ Write type-safe, readable TypeScript. Follow the compiler's, the toolchain's and
 - Do not repeat types in a doc comment. Drop `@param` and `@returns` lines that only restate the name and type; keep those that add units, limits or side effects.
 - Explain why, not what. Record constraints, trade-offs and surprising behaviour. Delete commented-out code.
 - Write `TODO(owner): ...` with an owner or a ticket. Mark deprecated API with `@deprecated` and name its replacement.
-- Write comments and doc comments in English with American spelling (`normalize`, `color`). Leave existing comments as they are.
+- Write new comments, doc comments and new names in English with British spelling (`normalise`, `colour`). Leave existing comments and names as they are; a name that must match the DOM, a library or a wire format keeps its spelling (`color`, `backgroundColor`).
 - Declare with `const`. Use `let` only for a variable you reassign. Never use `var`.
 - Handle the failure case first and return, so that the normal path stays unindented. Do not write `else` after a `return`.
 - Loop with `for...of` or array methods. Never use `for...in` over an array, and do not write an index loop where `for...of` is enough.

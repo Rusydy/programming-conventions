@@ -9,7 +9,7 @@ paths:
 ---
 # Python conventions (every project)
 
-Write idiomatic, readable Python. Follow the language's and its standard tools' conventions instead of inventing configuration ("convention over configuration"). This file is a digest of the notes in the `python-conventions` folder of the programming-conventions repository, which hold the reasons, sources and checked examples. Read the matching note before a large change or when a rule here is unclear. The digest was synced with the notes on 2026-10-30; update it by hand whenever a note changes. The paths above match `.py` and `.pyi` files and `pyproject.toml`; a Python script without an extension (for example one in `bin/`, which the Bash rule's `bin/*` glob also matches) does not load this file, so read it first.
+Write idiomatic, readable Python. Follow the language's and its standard tools' conventions instead of inventing configuration ("convention over configuration"). This file is a digest of the notes in the `python-conventions` folder of the programming-conventions repository, which hold the reasons, sources and checked examples. Read the matching note before a large change or when a rule here is unclear. The digest was synced with the notes on 2026-12-07; update it by hand whenever a note changes. The paths above match `.py` and `.pyi` files and `pyproject.toml`; a Python script without an extension (for example one in `bin/`, which the Bash rule's `bin/*` glob also matches) does not load this file, so read it first.
 
 ## How to apply
 
@@ -99,7 +99,7 @@ testpaths = ["tests"]
 - A program's entry point is `def main() -> int` under `if __name__ == "__main__": sys.exit(main())`; importing a module runs nothing.
 - Mistakes and their Ruff codes: `def f(x=[])` B006; `type(x) == int` E721; `x == None` E711; `x == True` E712; bare `except:` E722; `raise New(...)` inside `except` without `from err` B904; `f = open(path)` SIM115, PTH123; `import os, sys` E401; `l = []` E741; `f = lambda x: ...` E731; `dict()` C408; `else` after `return` RET505; `typing.List` and `Optional` UP006, UP035, UP045; `logging.info(f"...")` G004; `datetime.datetime.now()` DTZ005; `items = []` as a class attribute RUF012.
 
-## Types and data modeling
+## Types and data modelling
 
 - Annotate every parameter and the return type of every function and method that other code calls, `-> None` included, tests too. Locals are inferred; annotate one only when the inferred type is wrong or too narrow (`counts: dict[str, int] = {}`).
 - Parameters take abstract types (`Iterable`, `Sequence`, `Mapping`), results are concrete (`list`, `dict`); avoid union return types. `object` when anything is accepted, `Any` only where the type system cannot say it. Write `X | None` (None last), `list[str]`, `dict[str, int]`, `type[C]`, and `float` instead of `int | float`; aliases with `type Name = ...` (3.12).

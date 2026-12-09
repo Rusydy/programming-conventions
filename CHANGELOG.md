@@ -5,6 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- Spelling: new comments and new names use British English in every language (`behaviour`, `normalise`, `colour`). Go and TypeScript changed from American. Existing text and names keep their spelling, and a name that must match a library, an API, a wire format or a database keeps the spelling it has there (`comments.md`, the Go and TypeScript notes, `sdlc-conventions/07-comments.md` and the agent rules).
+
+- Bruno: a header or body field that the script fills carries a `{{NAME}}` placeholder (`X-SIGNATURE: {{X-SIGNATURE}}`, `"customerReference": "{{customerReference}}"`) instead of the text `set by script`, and a header that already has a runtime variable uses it (`Bearer {{ACCESS_TOKEN}}`). Bruno may warn that the placeholder is unresolved; the warning is harmless (`bruno-conventions/04-scripts-signing-and-tests.md` and the Bruno agent rule).
+
 ## [0.2.10] - 2026-12-04
 
 ### Added

@@ -7,7 +7,7 @@ paths:
 ---
 # Go conventions (every project)
 
-Write idiomatic, readable Go. Follow the language's and the toolchain's conventions instead of inventing configuration ("convention over configuration"). This file is a digest of the notes in the `golang-conventions` folder of the programming-conventions repository, which hold the reasons, sources and compiled examples. Read the matching note before a large change or when a rule here is unclear. The digest was synced with the notes on 2026-12-03; update it by hand whenever a note changes.
+Write idiomatic, readable Go. Follow the language's and the toolchain's conventions instead of inventing configuration ("convention over configuration"). This file is a digest of the notes in the `golang-conventions` folder of the programming-conventions repository, which hold the reasons, sources and compiled examples. Read the matching note before a large change or when a rule here is unclear. The digest was synced with the notes on 2026-12-07; update it by hand whenever a note changes.
 
 ## How to apply
 
@@ -56,7 +56,7 @@ func buildLookup(names []string) (index map[string]int) {
 - `Name()`, not `GetName()`. One-method interfaces end in `-er`; no `I` prefix and no `Interface` or `Impl` suffix.
 - Sentinel errors are `ErrNotFound` (`errNotFound` when unexported); error types end in `Error`. Do not shadow predeclared names (`len`, `new`, `error`, `min`, `max`, `clear`).
 - Package names are short, lower-case and named for what they provide. Do not repeat the package name in identifiers (`loan.Service`, not `loan.LoanService`).
-- Every exported name has a doc comment that starts with the name and ends with a full stop; package comments start `// Package x ...`. Comments explain why, in English with American spelling. Delete commented-out code.
+- Every exported name has a doc comment that starts with the name and ends with a full stop; package comments start `// Package x ...`. Comments explain why, in English. New comments and every new name (functions, methods, types, fields, variables, constants, test names, file names) use British spelling: `instalment`, `behaviour`, `normaliseName`, `headerColour`. Code that already exists keeps its spelling, with the comments about it: never rename an existing name or reword a comment only to change its spelling, and reuse the spelling an existing name has when you refer to it (`InstallmentNumber`). A name that must match something outside your code keeps that spelling too: the standard library and other packages (`color.RGBA`, `context.Canceled`, `http.StatusUnauthorized`), wire names (the `Authorization` header, JSON tags), database columns and SQL (`installment_number`), and an existing package or folder path. Delete commented-out code.
 - Keep the normal path left-aligned: handle the error first, return early, no `else` after `return`. Use `any`, `for i := range n`, named struct-literal fields and `var s []T` for empty slices.
 - Pass constant format strings to `Printf`-style calls; use `%w` only in `fmt.Errorf`.
 

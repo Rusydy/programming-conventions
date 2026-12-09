@@ -41,7 +41,7 @@ paths:
 ---
 # Comments (every language)
 
-Comment in the same way in every language. This file is a digest of `sdlc-conventions/07-comments.md` in the programming-conventions repository, which holds the reasons, examples and sources. The exact form of a doc comment is in each language's rule; this file does not repeat it. The digest was synced with the note on 2026-12-04; update it by hand whenever the note changes.
+Comment in the same way in every language. This file is a digest of `sdlc-conventions/07-comments.md` in the programming-conventions repository, which holds the reasons, examples and sources. The exact form of a doc comment is in each language's rule; this file does not repeat it. The digest was synced with the note on 2026-12-07; update it by hand whenever the note changes.
 
 ## What and why
 
@@ -71,6 +71,6 @@ Comment in the same way in every language. This file is a digest of `sdlc-conven
 
 ## Writing
 
-- Full sentences in plain English, capital first and full stop last, unless the language's doc form says otherwise. Spelling follows the language's convention (American English for Go).
+- Full sentences in plain English, capital first and full stop last, unless the language's doc form says otherwise. Spelling is British English in every language (`behaviour`, `normalise`, `colour`), for new comments and new names only. Text and names that already exist keep their spelling, and a name that must match a library, an API, a wire format or a database keeps the spelling it has there.
 - No jokes, blame or feelings ("this is a hack"); say the constraint. One idea per comment.
 - Never narrate your own work in a comment ("Added the KC filter", "Fixed per review").
