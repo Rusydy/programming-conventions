@@ -16,7 +16,10 @@ A request's `before-request` script builds whatever the API's signature rules ne
 
 - The script's first comment states the provider's signing formula in one line, such as `HMAC-SHA512 over "POST:<path>:<token>:<sha256 hex of the minified body>:<X-TIMESTAMP>"`, and names the request that must run first.
 - Sign exactly the bytes that are sent: minify the body with `JSON.stringify`, hash that string, and send it with `req.setBody(minified)`.
-- Set the signed headers in the script with `req.setHeader`. Keep a visible placeholder in the request's header list (`set by script`) so a reader sees which headers the script owns.
+- Set the signed headers in the script with `req.setHeader`. Keep a visible placeholder in the request's header list so a reader sees which headers the script owns: the value is `{{<HEADER-NAME>}}` (`X-SIGNATURE: {{X-SIGNATURE}}`), not free text such as `set by script`.
+- Do the same for body fields the script fills (`"customerReference": "{{customerReference}}"`). The script parses the body, overwrites those fields, then signs. The placeholder is still a valid JSON string, and a reader can tell it is generated.
+- A header whose value already exists as a runtime variable uses that variable (`Authorization: Bearer {{ACCESS_TOKEN}}`).
+- Bruno checks variables before the script runs, so it may warn that a placeholder "could not be resolved". The script replaces it, so the warning is harmless. Say so in the guide.
 - Read secrets with `bru.getProcessEnv` and stop with a clear message when one is missing:
 
 ```javascript
@@ -89,4 +92,5 @@ Pages read on 2026-12-03:
 - [JavaScript API reference](https://docs.usebruno.com/testing/script/javascript-reference): `req.setHeader`, `req.deleteHeader`, `req.setBody` (before-request only), `req.getBody`, `res.getStatus`, `res.getBody`, `res.getHeader`, `bru.getProcessEnv`, and `bru.setEnvVar` persisting to disk in Bruno 4.
 - [Runtime variables](https://docs.usebruno.com/variables/runtime-variables): they exist only during the runtime and are lost when the app closes.
 - [JavaScript sandbox](https://docs.usebruno.com/get-started/configure/javascript-sandbox) and [inbuilt libraries](https://docs.usebruno.com/testing/script/inbuilt-libraries): Safe Mode has no filesystem access; `crypto-js` and `jsonwebtoken` are available in both modes. The docs do not say whether Node's built-in `crypto` works in Safe Mode, so the notes require Developer Mode for it.
+- The `{{NAME}}` placeholders for script-set headers and body fields were adopted on 2026-12-09 from the BNI-Money-flow collection, replacing the literal `set by script`. They had not yet been run end to end against BNI.
 - The case table and test naming are house style, used in `BNI-VA-Callback-Service` on 2026-12-03. Its scripts parse with `node --check`; they had not yet been run in Bruno on that date.
