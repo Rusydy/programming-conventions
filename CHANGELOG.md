@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.2.11] - 2026-12-09
+
 ### Changed
 
 - Spelling: new comments and new names use British English in every language (`behaviour`, `normalise`, `colour`). Go and TypeScript changed from American. Existing text and names keep their spelling, and a name that must match a library, an API, a wire format or a database keeps the spelling it has there (`comments.md`, the Go and TypeScript notes, `sdlc-conventions/07-comments.md` and the agent rules).
