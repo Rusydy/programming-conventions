@@ -69,7 +69,7 @@ These choices were made while writing the notes because the sources disagree or 
 | [03 Project layout and packages](03-project-layout-and-packages.md) | The src layout, modules, public API, entry points, single-file scripts |
 | [04 Naming, comments and style](04-naming-comments-and-style.md) | Formatting, names, imports, docstrings, comments, where the guides disagree |
 | [05 Idiomatic language use](05-idiomatic-language-use.md) | Truthiness, EAFP, comprehensions, loops, files, functions, context managers, modern syntax, mistake table |
-| [06 Types and data modeling](06-types-and-data-modeling.md) | Annotating the public surface, mypy errors, dataclasses, enums, protocols, generics |
+| [06 Types and data modelling](06-types-and-data-modeling.md) | Annotating the public surface, mypy errors, dataclasses, enums, protocols, generics |
 | [07 API and class design](07-api-and-class-design.md) | Function signatures, classes, public and internal names, dependencies, changing an API |
 | [08 Error handling and logging](08-error-handling-and-logging.md) | Raising, catching, exception groups, logging, exit status |
 | [09 Concurrency and async](09-concurrency-and-async.md) | Choosing a model, executors, asyncio, threads, processes, subprocess |

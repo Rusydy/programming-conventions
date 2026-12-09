@@ -1,4 +1,4 @@
-# Python Types and Data Modeling
+# Python Types and Data Modelling
 
 ## Summary
 
