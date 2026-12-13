@@ -78,7 +78,7 @@ What becomes easier, what becomes harder, and what we must now do. Include the b
 | When the decision is taken | It goes in |
 | -------------------------- | ---------- |
 | While the project is being planned, before the first phase starts | The plan's Decisions table (Section 15), one row |
-| After code exists, and it changes a boundary or is hard to reverse | A decision record, and a row in the plan's Decisions table if the plan exists and the decision changes it |
+| After code exists, and it changes a boundary or is hard to reverse | A decision record, and, if it changes the plan, a row in the Decisions table of a draft plan or a line in `next-development.md` for an agreed one |
 | Where a long reasoning is needed, at any time | A decision record, linked from the plan's row in the Where column |
 | In a repository without a plan | A decision record |
 

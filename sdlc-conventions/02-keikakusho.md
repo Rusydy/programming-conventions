@@ -11,9 +11,24 @@ Use a Keikakusho for a project that takes more than a few days, has more than on
 ### Where the files live
 
 - **One plan per project**, named `Keikakusho.md`, at the root of the project's documentation folder (`docs/Keikakusho.md` in a repository, or the project folder in a notes vault).
-- **Tickets** are in `tickets/Phase-0N/TICKET-PN-NN.md` beside the plan, and a ticket is written when its phase starts. A ticket for a later phase is not written early, because the plan will change before then.
+- **Tickets** are in `tickets/Phase-0N/TICKET-PN-NN.md` beside the plan. A ticket starts short and gets its detail only when its phase is current ([draft and agreed](#draft-and-agreed)).
 - **Earlier versions** of the plan are kept in `archive/` with the date in the name, for example `Keikakusho-2026-03-02.md`. The plan itself carries no history, no research notes and no text of withdrawn ideas.
 - **Research and the review tables** that produced a decision stay in their own files and are linked from the Decisions table. They are not pasted into the plan.
+
+### Draft and agreed
+
+A plan has two stages, and its **Status** line says which one it is in.
+
+| Stage | The plan | The tickets |
+| ----- | -------- | ----------- |
+| Draft | Changes as often as needed | Short form |
+| Agreed, when the owner says so | Frozen, except the Status line | The current phase's tickets are expanded to the full form before anyone works on them. Later phases stay short |
+
+- **The Status line** starts with `Draft` or `Agreed on <date>`. Only the owner agrees a plan.
+- **After it is agreed, nothing in the plan changes** but the Status line. A new idea, a changed requirement or a decision that the plan does not hold goes in `next-development.md` beside the plan, one line each with its date. It is taken up in the next development, as a new version of the plan that starts again as a draft.
+- **Settle what a ticket would have to ask** before the plan is agreed.
+- **No one, developer or agent, starts a ticket that is still short.** When a phase becomes current, its tickets are expanded first.
+- **If the agreed plan is wrong** and a ticket cannot be done, mark it `Blocked`, say why and ask the owner.
 
 ### Header
 
@@ -105,11 +120,15 @@ The sections are numbered and come in this order. A section that does not apply 
 
 A ticket is one file, one change, one branch. Its name is `TICKET-P1-02.md`, and its title line is `# TICKET-P1-02: Launch from source`.
 
+#### Short form
+
+Used while the plan is a draft, and for phases that are not current yet.
+
 ```markdown
 # TICKET-P1-02: Launch from source
 
-- **Phase**: 1, "A working prototype" (see the Keikakusho, Section 13.1)
-- **Status**: In progress
+- **Phase**: 1, "A working prototype" (see [[Keikakusho]], Section 13.1)
+- **Status**: Not started
 - **Start**: After TICKET-P1-01
 - **Branch**: p1-02-launch-from-source
 
@@ -119,24 +138,71 @@ Launch from source
 
 ## Done when
 
-`./scripts/run.sh` opens the window on the build machine. Startup errors are fixed or listed.
+`./scripts/run.sh` opens the window on the build machine.
 
 ## Notes
 
 Copied from the plan's ticket table. Add what was found, what passed and what was not run.
-
-## Progress on 2026-03-01
-
-- Done: the window opens.
-- Not run: the unit tests; they belong to P1-03.
 ```
 
-- **Status** is one of: `Not started`, `In progress`, `Blocked` (with the reason), `Done on <date>` and `Dropped` (with the reason, and a decision in Section 15 when the plan changes).
-- **Deliverable and Done when** are copied from the plan. If the ticket and the plan disagree, the plan wins, and the ticket is corrected in the same change.
-- **Progress** is an entry per day of work, newest last, and each line starts with `Done:`, `Not run:`, `Found:` or `Blocked:`. A line that says "passed" names what was run. A line that says nothing about a check means it was not run.
+While the plan is a draft, the plan wins over a ticket, and the ticket is corrected in the same change.
+
+#### Full form
+
+The short ticket is rewritten in this form after the plan is agreed and before work on it starts.
+
+```markdown
+# TICKET-P1-02: Launch from source
+
+- **Status**: To Do
+- **Priority**: High
+- **Estimated effort**: 1–2 hours
+- **Blocks**: TICKET-P1-03
+- **Related**: [[Keikakusho]] section 13.1, FR-01
+
+---
+
+## Problem
+
+Nobody can open the window from a fresh clone, so the later tickets have nothing to test against.
+
+---
+
+## Acceptance Criteria
+
+- [ ] `./scripts/run.sh` opens the window on the build machine
+- [ ] A startup error is printed with its cause, not swallowed
+- [ ] Test (red before green): the script exits with 1 when the runtime is missing
+
+---
+
+## What to Implement
+
+### Script: `scripts/run.sh`
+
+Check the runtime, then start the app:
+
+    command -v node >/dev/null || { echo "node is missing" >&2; exit 1; }
+    npm start
+
+---
+
+## Verification
+
+    ./scripts/run.sh   # expect the window to open
+```
+
+- **The header** is five fields: **Status**, **Priority** (High, Medium or Low), **Estimated effort** (a range of hours), **Blocks** (the tickets that wait for this one, or `(none)` with the reason) and **Related** (the plan sections and requirement IDs).
+- **Problem** says what is missing or wrong now, and what cannot go ahead until it is fixed.
+- **Acceptance Criteria** is a checklist of observable results, tests included. It expands the plan's "Done when" and never contradicts it. If the ticket and the plan disagree, the plan wins, and the ticket is corrected in the same change.
+- **What to Implement** has one `###` heading per part (a script, a migration, a class) with the code or configuration that shows its shape. When the owner wants to write the code themselves, give the steps in words instead.
+- **Verification** gives the commands and the result to expect from each.
+- **Other sections** go before Verification when the deliverable needs them, for example the outline of a README.
+- **Status** is one of: `Not started` or `To Do` (short or full form), `In Progress`, `Blocked` (with the reason), `Done on <date>` and `Dropped` (with the reason, and a decision in Section 15 when the plan changes).
+- **Progress** is added at the end of the ticket once work starts: a `## Progress on <date>` heading per day, newest last, each line starting with `Done:`, `Not run:`, `Found:` or `Blocked:`. A line that says "passed" names what was run. A line that says nothing about a check means it was not run.
 - **Branch** follows [the branch rule](04-git-and-commits.md#branches-and-merging): the ticket id in lower case, then a short description.
-- **A ticket closes** when its Done when is true, its branch is merged, its changelog entry (if any) is written and its status says `Done on <date>`. The plan's Status line is updated when a gate is reached.
-- **A found problem outside the ticket** becomes its own ticket, or goes in the plan's risk table. It does not grow the current ticket.
+- **A ticket closes** when every acceptance criterion is ticked, the verification passes, its branch is merged, its changelog entry (if any) is written and its status says `Done on <date>`. The plan's Status line is updated when a gate is reached.
+- **A found problem outside the ticket** does not grow the current ticket. A defect against the agreed plan becomes its own ticket. Anything that would change the plan goes in `next-development.md`.
 
 ### Decisions
 
@@ -154,7 +220,8 @@ Section 15 is a table of every decision, in the order taken:
 
 ### Keeping the plan true
 
-- **Change the plan in the same pull request** as the code that makes it wrong. A requirement that was dropped, a phase that was split and a constraint that changed are all plan changes.
+- **These rules are for a draft**, and for the next version of an agreed plan. An agreed plan is frozen ([draft and agreed](#draft-and-agreed)).
+- **Apply a change everywhere in one pass.** A requirement that was dropped, a phase that was split and a constraint that changed are all plan changes.
 - **Raise the version and the date** with every change, and update the Status line.
 - **Keep it short.** A plan that is read is a plan that is used. When it grows past what one person reads in one sitting, move history, research and withdrawn text to `archive/`, and keep the full copy there under a dated name.
 - **Review the plan at each gate**: read it from the top and fix what is stale before the next phase starts.
@@ -167,7 +234,8 @@ Plan and ticket IDs belong in the plan, the tickets, commit messages and pull re
 
 - An assistant **reads the plan before it starts a ticket**, and reads the ticket's section in full.
 - It **writes the Progress entry** at the end of a working session, naming what was run and what was not.
-- It **does not change a decision or a gate.** It proposes the change, and the owner decides. It then applies the decision everywhere and checks by search.
+- It **does not change a decision or a gate.** It proposes the change, and the owner decides. In a draft it then applies the decision everywhere and checks by search. After the plan is agreed it adds the line to `next-development.md`.
+- It **does not start a short ticket.** It expands the current phase's tickets first and shows them to the owner.
 - It **does not mark a ticket Done** until the owner has reviewed it, unless the ticket says the check is automatic.
 
 ### Checking a plan

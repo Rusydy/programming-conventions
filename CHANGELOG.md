@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** a plan has two stages. A draft changes freely and its tickets are short. An agreed plan is frozen except its Status line, later changes go in `next-development.md`, and the current phase's tickets are expanded before anyone works on them (`sdlc-conventions/02-keikakusho.md`, and the SDLC agent rule).
+- **Breaking:** a ticket now has Status, Priority, Estimated effort, Blocks and Related, then Problem, Acceptance Criteria, What to Implement and Verification. This is the full form of a ticket; the short form keeps the earlier fields. File names are unchanged (`sdlc-conventions/02-keikakusho.md` and the SDLC agent rule).
+
 ## [0.2.11] - 2026-12-09
 
 ### Changed
