@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-14
+
 ### Changed
 
 - **Breaking:** a plan has two stages. A draft changes freely and its tickets are short. An agreed plan is frozen except its Status line, later changes go in `next-development.md`, and the current phase's tickets are expanded before anyone works on them (`sdlc-conventions/02-keikakusho.md`, and the SDLC agent rule).
