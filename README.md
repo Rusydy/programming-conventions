@@ -1,6 +1,6 @@
 # Programming Conventions
 
-Sourced, opinionated conventions for writing **Bash, Go, Kotlin, Kotlin Multiplatform, Next.js, Nuxt, Python, Svelte, SvelteKit, TypeScript, Vue and Wails** code, for the **infrastructure** that runs it (Linux servers, Docker, nginx and CI/CD), for the **SDLC** around it: the plan, changelog and versions, Git, decision records and releases, and for **Bruno** API collections that test it.
+Sourced, opinionated conventions for writing **Bash, Elixir, Go, Kotlin, Kotlin Multiplatform, Next.js, Nuxt, Python, Svelte, SvelteKit, TypeScript, Vue and Wails** code, for the **infrastructure** that runs it (Linux servers, Docker, nginx and CI/CD), for the **SDLC** around it: the plan, changelog and versions, Git, decision records and releases, and for **Bruno** API collections that test it.
 
 Each set starts from what the language, its compiler and its official tools already do. It adds configuration only where a default does not fit, and it records the reason. Where the official guides disagree, the notes say which source wins and why.
 
@@ -19,6 +19,7 @@ These are one developer's choices. The notes flag the places where they go beyon
 | --- | --- | --- |
 | Bash | [`bash-conventions/`](bash-conventions/) | Project setup with ShellCheck and shfmt, layout, naming and style, quoting and expansion, functions and control flow, error handling and strict mode, scripts as commands, portability across Bash versions, security, testing with bats-core, patterns and pitfalls |
 | Bruno | [`bruno-conventions/`](bruno-conventions/) | API collections in Bruno 4 with OpenCollection YAML: one request per endpoint with cases as saved examples, naming, environments and secrets (`.env`, secret variables, secret managers), signing scripts and case variables, self-checking tests, the guide per collection, running in the app and with the CLI |
+| Elixir | [`elixir-conventions/`](elixir-conventions/) | Elixir 1.20: tooling with `mix format`, Credo, Dialyxir and ExUnit, project layout and naming, data and pattern matching, functions and pipes, structs and typespecs, errors and `with`, processes and OTP, documentation, testing, dependencies, configuration and security, modern Elixir by release. In progress: notes 01 to 05 exist |
 | Go | [`golang-conventions/`](golang-conventions/) | Tooling, project layout, naming and style, package and API design, types, errors, concurrency and context, testing, service practices, modern Go by release |
 | Infrastructure | [`infra-conventions/`](infra-conventions/) | Single-server operations with Docker, Compose, nginx and GitLab CI: repository layout and tooling, the Linux server baseline, Dockerfiles, Compose and the container runtime, nginx, abuse control (rate limits, fail2ban, WAF), secrets, databases, CI/CD and deployment, logging and alerting, backups and recovery, incident response and runbooks, checklists |
 | Kotlin | [`kotlin-conventions/`](kotlin-conventions/) | Gradle and static checks, packages, naming, idiomatic use, null safety and types, API design, errors, coroutines and Flow, testing, platform practices (Android, Compose, multiplatform, Spring), modern Kotlin by release |
